@@ -10,27 +10,43 @@ p { margin: 0 0 20px; }
 p:last-child { margin-bottom: 0; }
 .glyph { display: inline-block; vertical-align: baseline; font-weight: 500; font-variation-settings: "wght" 500, "slnt" 0; text-align: center; white-space: pre; }
 .word { display: inline-block; white-space: nowrap; }
-#experiment-menu { position: fixed; top: 16px; left: 16px; z-index: 10; font: 12px Arial, sans-serif; letter-spacing: 0; color: #000; background: #fff; border: 1px solid #ccc; border-radius: 0; padding: 6px 24px 6px 8px; max-width: calc(100vw - 32px); }
-
-#controls {position:fixed;top:16px;left:16px;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 32px);}
-#controls select {position:static;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:100%;}
+#controls {position:fixed;top:16px;left:16px;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 32px);} 
+#controls select, #logo-menu, #image-menu {position:static;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:100%;} 
 #font-status {font:11px/1.3 Arial,sans-serif;color:#777;letter-spacing:0;max-width:260px;}
-
 #text-panel { position: relative; min-width: 0; min-height: 0; overflow: auto; }
 #text-stage { min-height: 100%; display: grid; place-items: center; padding: 90px 32px; }
 #controls { max-width: calc(50vw - 32px); }
 #visual-panel { position: relative; display: grid; grid-template-rows: minmax(0,1fr) minmax(0,1fr); min-width: 0; min-height: 0; }
 #visual-panel::before { content: ''; position: absolute; left: 0; top: 20px; bottom: 20px; width: 1px; background: #bcbcbc; pointer-events: none; }
 #visual-panel::after { content: ''; position: absolute; top: 50%; left: 20px; right: 20px; height: 1px; background: #bcbcbc; pointer-events: none; }
-#logo-panel, #empty-panel { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 20px; }
-#voa-logo { display: block; width: 131.6px; max-width: 100%; height: auto; overflow: visible; }
-
+#logo-panel, #image-panel { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 20px; }
 #logo-panel {position:relative; overflow:hidden;}
-#logo-menu {position:absolute;top:16px;left:20px;z-index:5;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:calc(100% - 40px);}
-#logo-trigger {width:131.6px;max-width:100%;height:40px;position:relative;cursor:pointer;outline-offset:8px;}
-#voa-logo {pointer-events:none;width:100%;height:100%;}
-#empty-panel img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; min-height: 0; }
-</style></head><body><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
+#logo-menu {position:absolute;top:16px;left:20px;z-index:5;max-width:calc(100% - 40px);} 
+#logo-trigger {width:131.6px;max-width:100%;height:40px;position:relative;cursor:pointer;outline-offset:8px;} 
+#voa-logo {display:block; pointer-events:none; width:100%; height:100%; overflow:visible; }
+#image-panel {position:relative; overflow:hidden;}
+#image-menu {position:absolute;top:16px;left:20px;z-index:5;max-width:calc(100% - 40px);} 
+#image-stage { position: relative; width: min(100%, 740px); height: min(100%, 420px); max-width: calc(100% - 40px); max-height: calc(100% - 72px); aspect-ratio: 740 / 493; }
+#image-frame { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; }
+.image-layer, #tile-layer, #lookbook-label, #lens-box { position:absolute; inset:0; }
+.image-layer { background-image:url("https://www.vo-a.com/assets/bulkUpload/Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg"); background-repeat:no-repeat; background-position:center; background-size:contain; transform-origin:center; transition: transform 180ms linear, filter 180ms linear, opacity 220ms linear; }
+#img-base { z-index:1; }
+#img-overlay { z-index:2; mix-blend-mode:screen; opacity:0; }
+#img-rgb-r, #img-rgb-b { z-index:2; opacity:0; mix-blend-mode:multiply; }
+#img-rgb-r { filter: sepia(1) saturate(6) hue-rotate(-20deg); }
+#img-rgb-b { filter: sepia(1) saturate(8) hue-rotate(170deg); }
+#tile-layer { z-index:3; opacity:0; pointer-events:none; }
+.image-tile { position:absolute; width:10%; height:10%; background-image:url("https://www.vo-a.com/assets/bulkUpload/Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg"); background-repeat:no-repeat; background-size:1000% 1000%; will-change:transform,filter,opacity; }
+#lens-box { z-index:4; opacity:0; pointer-events:none; overflow:hidden; border:1px solid rgba(0,0,0,.1); box-shadow:0 8px 24px rgba(0,0,0,.12); }
+#lens-box::before, #lens-box::after { content:""; position:absolute; inset:-8%; background-image:url("https://www.vo-a.com/assets/bulkUpload/Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg"); background-repeat:no-repeat; background-position:center; background-size:contain; }
+#lens-box::before { transform:scale(1.14); filter:contrast(1.15) saturate(1.05); }
+#lens-box::after { transform:translate(3px,0) scale(1.14); mix-blend-mode:screen; opacity:.35; filter: sepia(1) saturate(8) hue-rotate(170deg); }
+#lookbook-label { z-index:5; opacity:0; display:grid; align-content:end; justify-items:start; padding:16px; pointer-events:none; }
+#lookbook-label .card { background:rgba(255,255,255,.88); padding:10px 12px; border:1px solid rgba(0,0,0,.08); font:12px/1.35 Arial,sans-serif; color:#111; backdrop-filter: blur(8px); }
+#lookbook-label strong { display:block; margin-bottom:3px; font-weight:600; }
+#image-status { position:absolute; left:20px; bottom:16px; z-index:7; font:11px/1.35 Arial,sans-serif; color:#777; max-width:calc(100% - 40px); background:rgba(255,255,255,.75); padding:3px 6px; }
+</style></head><body>
+<section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida</p>
 <p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
 <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.</p>
@@ -45,7 +61,28 @@ p:last-child { margin-bottom: 0; }
       <polygon id="logo-V" points="231.7 401 254.7 440 277.7 401 231.7 401"/>
     </svg></div>
   </section>
-  <section id="empty-panel" aria-label="VOA project image"><img src="https://www.vo-a.com/assets/bulkUpload/Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"></section>
+  <section id="image-panel" aria-label="VOA project image experiments">
+    <select id="image-menu" aria-label="Image experiment">
+      <option value="static">static-image</option>
+      <option value="fake-3d">fake-3d-image</option>
+      <option value="distorted-pixels">distorted-pixels</option>
+      <option value="mouseover-rgb">mouseover-rgb-shift</option>
+      <option value="square-lens">square-lens-distortion</option>
+      <option value="lookbook">lookbook-hover</option>
+    </select>
+    <div id="image-stage">
+      <div id="image-frame" tabindex="0" aria-label="Interact with image">
+        <div id="img-base" class="image-layer"></div>
+        <div id="img-overlay" class="image-layer"></div>
+        <div id="img-rgb-r" class="image-layer"></div>
+        <div id="img-rgb-b" class="image-layer"></div>
+        <div id="tile-layer" aria-hidden="true"></div>
+        <div id="lens-box" aria-hidden="true"></div>
+        <div id="lookbook-label"><div class="card"><strong>Slachthuisdistrict</strong><span>VOA — hover study</span></div></div>
+      </div>
+    </div>
+    <div id="image-status">image experiment: static-image</div>
+  </section>
 </aside>
 <script>
 const main = document.querySelector('main');
@@ -83,8 +120,13 @@ async function applyFont(){
  fontStatus.hidden=loaded && index!==1;
  const css=document.querySelector('#adobe-css');
  const cssState=css.dataset.state || (css.sheet?'loaded':'unknown');
- fontStatus.textContent=loaded?'Mundial: static weights 400 / 700.':name+' — '+(cssState==='error'?'Adobe CSS failed to load.':!registered?'No matching font-face registered (CSS: '+cssState+').':'Font-face registered, but font download failed. '+failure)+(location.protocol==='file:'?' Try localhost instead of file://.':'');
- console.info('Font diagnostics',{family,registered,cssState,loaded,failure,protocol:location.protocol});
+ const protocolHint = location.protocol==='file:' ? ' Try localhost or GitHub Pages instead of file://.' : '';
+ const fontMessage = cssState==='error'
+   ? 'Adobe CSS failed to load.'
+   : (!registered
+     ? 'No matching font-face registered (CSS: ' + cssState + ').'
+     : 'Font-face registered, but font download failed. ' + failure);
+ fontStatus.textContent = loaded ? 'Mundial: static weights 400 / 700.' : name + ' — ' + fontMessage + protocolHint;
  pointer=null;
  trails=glyphs.map(()=>({strength:0,time:0,inside:false}));
  measure();
@@ -110,7 +152,6 @@ function renderMotion(now){
       } else if(mode==='font-magnetism-experiment'){
         const force=Math.min(d*0.22,10*fall); tx=ux*force; ty=uy*force;
       } else {
-        // Turn the top of each glyph toward the pointer, fading at the edge.
         let angle=Math.atan2(dx,-dy)*180/Math.PI;
         ta=angle*fall;
       }
@@ -152,7 +193,6 @@ async function init() {
   measure();
   main.addEventListener('pointermove', e => { const events = e.getCoalescedEvents?.() || []; for (const point of [...events,e]) { const next={x:point.clientX,y:point.clientY}; if(mode === "font-weight-experiment") stampSegment(pointer,next,performance.now()); pointer=next; } schedule(); });
   main.addEventListener('pointerleave', () => {pointer=null; trails.forEach(t=>{t.inside=false;t.passPeak=0;}); schedule();});
-  // Keep the pointer field alive over displaced letters and adjacent whitespace.
   document.addEventListener('pointermove', e=>{
     if(mode==='font-weight-experiment'||mode==='font-jump-experiment') return;
     const r=main.getBoundingClientRect();
@@ -194,7 +234,6 @@ function stampSegment(from,to,now){
     const endT=Math.max(0,1-endDistance/RADIUS);
     const endStrength=endT*endT*(3-2*endT);
     const current=remaining(trail,now);
-    // Deposit once per pass; a stationary pointer does not accumulate.
     if(strength>=REENTRY && !trail.inside) {
       trail.strength=Math.min(1,current+DEPOSIT*strength);
       trail.time=now;
@@ -222,7 +261,6 @@ function render(now){
       const p = positions[i];
       const d = pointer ? Math.hypot(p.x-pointer.x,(p.y-pointer.y)*1.5) : Infinity;
       const t = Math.max(0,1-d/JUMP_RADIUS);
-      // Alternating crests and troughs with a smooth radial falloff.
       const target = t > 0 ? -JUMP * Math.cos(2*Math.PI*d/WAVELENGTH) * t*t*(3-2*t) : 0;
       const old = Number(g.dataset.jump)||0;
       const next = Math.abs(target-old)<0.05 ? target : old+(target-old)*0.28;
@@ -286,4 +324,183 @@ init();
  trigger.addEventListener('pointerenter',move);trigger.addEventListener('pointermove',move);trigger.addEventListener('pointerleave',leave);
  menu.addEventListener('change',()=>{cancelAnimationFrame(raf);raf=0;last=0;parts.forEach(p=>{p.w=0;p.target=0;});paint();});
 })();
-</script></body></html>
+</script>
+<script>
+(() => {
+ const stage = document.querySelector('#image-frame');
+ const menu = document.querySelector('#image-menu');
+ const status = document.querySelector('#image-status');
+ const base = document.querySelector('#img-base');
+ const overlay = document.querySelector('#img-overlay');
+ const rgbR = document.querySelector('#img-rgb-r');
+ const rgbB = document.querySelector('#img-rgb-b');
+ const tileLayer = document.querySelector('#tile-layer');
+ const lens = document.querySelector('#lens-box');
+ const label = document.querySelector('#lookbook-label');
+ const tiles = [];
+ let mode = menu.value;
+ let pointer = null;
+ let raf = 0;
+ let last = 0;
+ let smooth = {x:0.5,y:0.5,vx:0,vy:0};
+ let active = false;
+
+ function buildTiles(){
+   if(tiles.length) return;
+   const cols = 10, rows = 10;
+   for(let y=0;y<rows;y++){
+     for(let x=0;x<cols;x++){
+       const tile = document.createElement('div');
+       tile.className = 'image-tile';
+       tile.style.left = `${x*10}%`;
+       tile.style.top = `${y*10}%`;
+       tile.style.backgroundPosition = `${(x/(cols-1))*100}% ${(y/(rows-1))*100}%`;
+       tileLayer.append(tile);
+       tiles.push({el:tile,cx:(x+0.5)/cols,cy:(y+0.5)/rows,tx:0,ty:0,x:0,y:0,o:0,r:0,s:1});
+     }
+   }
+ }
+ buildTiles();
+
+ function resetImage(){
+   [base,overlay,rgbR,rgbB].forEach(el=>{el.style.transform='translate3d(0,0,0) scale(1)'; el.style.filter='none'; el.style.opacity=el===base?'1':'0'; el.style.clipPath='none';});
+   tileLayer.style.opacity='0';
+   lens.style.opacity='0'; lens.style.width='0px'; lens.style.height='0px'; lens.style.transform='translate(-50%,-50%)';
+   label.style.opacity='0'; label.style.transform='translateY(8px)';
+   tiles.forEach(t=>{t.x=t.y=t.tx=t.ty=t.r=0;t.s=1;t.o=0;t.el.style.opacity='0';t.el.style.transform='translate3d(0,0,0) scale(1) rotate(0deg)';t.el.style.filter='none';});
+ }
+ function setStatus(){ status.textContent = 'image experiment: ' + mode; }
+ function schedule(){ if(!raf) raf=requestAnimationFrame(render); }
+ function getPointer(e){ const r = stage.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height, px:e.clientX-r.left, py:e.clientY-r.top, w:r.width, h:r.height}; }
+ function enter(e){ active=true; if(e) pointer=getPointer(e); schedule(); }
+ function move(e){ pointer=getPointer(e); if(mode!=='static') schedule(); }
+ function leave(){ active=false; pointer=null; schedule(); }
+ function focus(){ active=true; if(!pointer) pointer={x:.5,y:.5,px:stage.clientWidth/2,py:stage.clientHeight/2,w:stage.clientWidth,h:stage.clientHeight}; schedule(); }
+ function blur(){ leave(); }
+ menu.addEventListener('change',()=>{ mode=menu.value; resetImage(); setStatus(); schedule(); });
+ stage.addEventListener('pointerenter', enter);
+ stage.addEventListener('pointermove', move);
+ stage.addEventListener('pointerleave', leave);
+ stage.addEventListener('focus', focus);
+ stage.addEventListener('blur', blur);
+ stage.setAttribute('tabindex','0');
+ setStatus(); resetImage();
+
+ function render(now){
+   raf = 0;
+   const dt = last ? Math.min(32, now-last) : 16;
+   last = now;
+   const target = pointer || {x:.5,y:.5,px:stage.clientWidth/2,py:stage.clientHeight/2,w:stage.clientWidth,h:stage.clientHeight};
+   smooth.vx += (target.x - smooth.x) * 0.16;
+   smooth.vy += (target.y - smooth.y) * 0.16;
+   smooth.vx *= 0.78; smooth.vy *= 0.78;
+   smooth.x += smooth.vx; smooth.y += smooth.vy;
+   const cx = (smooth.x - 0.5) * 2;
+   const cy = (smooth.y - 0.5) * 2;
+   let keepAnimating = active || Math.abs(smooth.vx)+Math.abs(smooth.vy) > 0.0004;
+
+   if(mode === 'static') {
+     resetImage();
+   } else if(mode === 'fake-3d') {
+     base.style.transform = `translate3d(${cx * 10}px, ${cy * 10}px, 0) scale(${active ? 1.03 : 1})`;
+     overlay.style.opacity = active ? '.45' : '0';
+     overlay.style.transform = `translate3d(${-cx * 16}px, ${-cy * 16}px, 0) scale(${active ? 1.045 : 1})`;
+     overlay.style.filter = 'contrast(1.06) saturate(1.02)';
+   } else if(mode === 'mouseover-rgb') {
+     base.style.transform = `translate3d(${cx * 6}px, ${cy * 6}px, 0) scale(${active ? 1.015 : 1})`;
+     rgbR.style.opacity = active ? '.30' : '0';
+     rgbB.style.opacity = active ? '.26' : '0';
+     rgbR.style.transform = `translate3d(${cx * -11}px, ${cy * -11}px, 0) scale(${active ? 1.02 : 1})`;
+     rgbB.style.transform = `translate3d(${cx * 13}px, ${cy * 13}px, 0) scale(${active ? 1.02 : 1})`;
+     overlay.style.opacity = active ? '.18' : '0';
+     overlay.style.transform = `translate3d(${cx * 2}px, ${cy * 2}px, 0)`;
+     overlay.style.filter = 'blur(8px)';
+   } else if(mode === 'square-lens') {
+     const size = Math.min(target.w, target.h) * 0.34;
+     lens.style.opacity = active ? '1' : '0';
+     lens.style.width = `${size}px`; lens.style.height = `${size}px`;
+     lens.style.left = `${smooth.x*100}%`; lens.style.top = `${smooth.y*100}%`;
+     lens.style.transform = `translate(-50%, -50%)`;
+     const bgPosX = `${50 + (0.5 - smooth.x) * 20}%`;
+     const bgPosY = `${50 + (0.5 - smooth.y) * 20}%`;
+     lens.style.setProperty('--px', bgPosX);
+     base.style.filter = active ? 'contrast(1.03)' : 'none';
+     lens.style.clipPath = 'inset(0 round 0)';
+     keepAnimating = active || keepAnimating;
+   } else if(mode === 'distorted-pixels') {
+     tileLayer.style.opacity = active ? '1' : '0';
+     base.style.opacity = active ? '.10' : '1';
+     base.style.filter = active ? 'grayscale(.08)' : 'none';
+     let any = false;
+     tiles.forEach(t => {
+       const dx = t.cx - smooth.x, dy = t.cy - smooth.y;
+       const d = Math.hypot(dx, dy*1.1);
+       const f = Math.max(0, 1 - d / 0.22);
+       const force = f*f*(3-2*f);
+       const dirx = d > 0.0001 ? dx/d : 0;
+       const diry = d > 0.0001 ? dy/d : 0;
+       t.tx = active ? dirx * 26 * force : 0;
+       t.ty = active ? diry * 26 * force : 0;
+       t.r = active ? force * 8 * (dirx >= 0 ? 1 : -1) : 0;
+       t.s = active ? 1 + force * 0.06 : 1;
+       t.o = active ? Math.max(0.18, 0.35 + force * 0.8) : 0;
+       t.x += (t.tx - t.x) * 0.18;
+       t.y += (t.ty - t.y) * 0.18;
+       const drift = Math.abs(t.tx - t.x)+Math.abs(t.ty - t.y);
+       if(drift > 0.05) any = true;
+       t.el.style.opacity = String(t.o);
+       t.el.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(${t.s}) rotate(${t.r}deg)`;
+       t.el.style.filter = active ? `contrast(${1 + force*0.35}) saturate(${1 + force*0.2})` : 'none';
+     });
+     keepAnimating = active || any;
+   } else if(mode === 'lookbook') {
+     tileLayer.style.opacity = active ? '1' : '0';
+     base.style.opacity = active ? '.18' : '1';
+     label.style.opacity = active ? '1' : '0';
+     label.style.transform = `translateY(${active ? 0 : 8}px)`;
+     const strips = 5;
+     tiles.forEach((t, i) => {
+       const col = i % 10;
+       const group = Math.floor(col / 2);
+       const offset = active ? (group - 2) * 8 * cx : 0;
+       const rise = active ? Math.abs(group - 2) * -3 + (-cy * 6) : 0;
+       t.x += (offset - t.x) * 0.12;
+       t.y += (rise - t.y) * 0.12;
+       t.el.style.opacity = String(active ? .95 : 0);
+       t.el.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(${active ? 1.01 : 1})`;
+       t.el.style.filter = active ? 'contrast(1.06) saturate(1.03)' : 'none';
+     });
+   }
+
+   if(mode === 'square-lens') {
+     const size = Math.min(target.w, target.h) * 0.34;
+     const ox = (0.5 - smooth.x) * target.w * 0.18;
+     const oy = (0.5 - smooth.y) * target.h * 0.18;
+     lens.style.setProperty('--ox', `${ox}px`);
+     lens.style.setProperty('--oy', `${oy}px`);
+     lens.style.background = 'transparent';
+     lens.style.overflow = 'hidden';
+     const beforeX = 50 + (0.5 - smooth.x) * 16;
+     const beforeY = 50 + (0.5 - smooth.y) * 16;
+     lens.style.setProperty('--bx', `${beforeX}%`);
+     lens.style.setProperty('--by', `${beforeY}%`);
+     lens.style.cssText += `;`;
+   }
+
+   const bx = 50 + (0.5 - smooth.x) * 16;
+   const by = 50 + (0.5 - smooth.y) * 16;
+   lens.style.setProperty('--bx', `${bx}%`);
+   lens.style.setProperty('--by', `${by}%`);
+   const lensBefore = `${bx}% ${by}%`;
+   lens.style.backgroundPosition = 'center';
+   lens.style.setProperty('--bgpos', lensBefore);
+
+   if(keepAnimating) schedule();
+ }
+
+ const style = document.createElement('style');
+ style.textContent = `#lens-box::before, #lens-box::after { background-position: var(--bgpos, center); }`;
+ document.head.append(style);
+})();
+</script>
+</body></html>
