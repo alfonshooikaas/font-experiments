@@ -4,7 +4,7 @@
 <style>
 @font-face { font-family: "Sofia Local"; src: local("Sofia Pro Variable"), local("Sofia Pro VAR"), local("SofiaProVAR"), local("SofiaProVAR-Regular"); font-weight: 100 900; font-style: normal; }
 * { box-sizing: border-box; }
-body { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 32px; background: #fff; color: #000; font-family: "sofia-pro-variable", "sofia-pro-var", "Sofia Local", "Sofia Pro Variable", Arial, sans-serif; font-size: 14px; font-weight: 500; font-style: normal; font-variation-settings: "wght" 500, "slnt" 0; line-height: 20px; letter-spacing: 0.3px; }
+body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); height: 100vh; height: 100dvh; margin: 0; padding: 0; overflow: hidden; background: #fff; color: #000; font-family: "sofia-pro-variable", "sofia-pro-var", "Sofia Local", "Sofia Pro Variable", Arial, sans-serif; font-size: 14px; font-weight: 500; font-style: normal; font-variation-settings: "wght" 500, "slnt" 0; line-height: 20px; letter-spacing: 0.3px; }
 main { width: 100%; max-width: 560px; }
 p { margin: 0 0 20px; }
 p:last-child { margin-bottom: 0; }
@@ -15,12 +15,37 @@ p:last-child { margin-bottom: 0; }
 #controls {position:fixed;top:16px;left:16px;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 32px);}
 #controls select {position:static;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:100%;}
 #font-status {font:11px/1.3 Arial,sans-serif;color:#777;letter-spacing:0;max-width:260px;}
-</style></head><body><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><main data-experiment="font-weight-experiment">
+
+#text-panel { position: relative; min-width: 0; min-height: 0; overflow: auto; }
+#text-stage { min-height: 100%; display: grid; place-items: center; padding: 90px 32px; }
+#controls { max-width: calc(50vw - 32px); }
+#visual-panel { position: relative; display: grid; grid-template-rows: minmax(0,1fr) minmax(0,1fr); min-width: 0; min-height: 0; }
+#visual-panel::before { content: ''; position: absolute; left: 0; top: 20px; bottom: 20px; width: 1px; background: #bcbcbc; pointer-events: none; }
+#visual-panel::after { content: ''; position: absolute; top: 50%; left: 20px; right: 20px; height: 1px; background: #bcbcbc; pointer-events: none; }
+#logo-panel, #empty-panel { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 20px; }
+#voa-logo { display: block; width: 131.6px; max-width: 100%; height: auto; overflow: visible; }
+
+#logo-panel {position:relative; overflow:hidden;}
+#logo-menu {position:absolute;top:16px;left:20px;z-index:5;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:calc(100% - 40px);}
+#logo-trigger {width:131.6px;max-width:100%;height:40px;position:relative;cursor:pointer;outline-offset:8px;}
+#voa-logo {pointer-events:none;width:100%;height:100%;}
+</style></head><body><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida</p>
 <p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
 <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.</p>
 <p>Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute.</p>
-</main>
+</main></div></section>
+<aside id="visual-panel" aria-label="Visual experiments">
+  <section id="logo-panel" aria-label="VOA logo">
+    <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="static">static-logo</option></select>
+    <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
+      <path id="logo-O" d="M297.1,400.5c11,0,20,9,20,20s-9,20-20,20-20-9-20-20S286,400.5,297.1,400.5"/>
+      <polygon id="logo-A" points="317.3 440 363.3 440 340.3 401 317.3 440"/>
+      <polygon id="logo-V" points="231.7 401 254.7 440 277.7 401 231.7 401"/>
+    </svg></div>
+  </section>
+  <section id="empty-panel" aria-label="Reserved for next experiment"></section>
+</aside>
 <script>
 const main = document.querySelector('main');
 let BASE = 500, PEAK = 900;
@@ -136,6 +161,7 @@ async function init() {
   document.documentElement.addEventListener('pointerleave',()=>{pointer=null;schedule();});
   window.addEventListener('resize', measure);
   window.addEventListener('scroll', locate, {passive:true});
+  document.querySelector('#text-panel').addEventListener('scroll', () => {pointer=null; locate();}, {passive:true});
   document.fonts.addEventListener('loadingdone', measure);
   applyFont();
 }
@@ -217,4 +243,33 @@ function render(now){
   if(active||pointer) schedule();
 }
 init();
-</script></body></html>
+</script>
+<script>
+(() => {
+ const trigger=document.querySelector('#logo-trigger'), select=document.querySelector('#logo-menu');
+ const parts=[{id:'V',x:254.7,y:414,verts:[[-23,-13],[0,26],[23,-13]]},{id:'O',x:297.1,y:420.5,r:20},{id:'A',x:340.3,y:427,verts:[[-23,13],[23,13],[0,-26]]}].map(p=>({...p,el:document.querySelector('#logo-'+p.id),hx:p.x,hy:p.y,a:0,vx:0,vy:0,w:0}));
+ let hover=false,focus=false,active=false,raf=0,last=0,clock=0,nextChange=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function vertices(p){const c=Math.cos(p.a),s=Math.sin(p.a);return p.verts.map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c]);}
+ function axes(v){return v.map((p,i)=>{const q=v[(i+1)%v.length],x=q[1]-p[1],y=p[0]-q[0],d=Math.hypot(x,y);return [x/d,y/d];});}
+ function project(p,v,n){const c=p.x*n[0]+p.y*n[1];if(p.r)return [c-p.r,c+p.r];const a=v.map(q=>q[0]*n[0]+q[1]*n[1]);return [Math.min(...a),Math.max(...a)];}
+ function contact(a,b){const av=a.verts?vertices(a):null,bv=b.verts?vertices(b):null;let ns=[...(av?axes(av):[]),...(bv?axes(bv):[])];
+   if(a.r||b.r){const c=a.r?a:b,v=av||bv;if(v){let q=v.reduce((best,p)=>Math.hypot(p[0]-c.x,p[1]-c.y)<Math.hypot(best[0]-c.x,best[1]-c.y)?p:best);let x=q[0]-c.x,y=q[1]-c.y,d=Math.hypot(x,y);if(d>1e-8)ns.push([x/d,y/d]);}else{let x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||1;ns.push([x/d,y/d]);}}
+   let best=Infinity,normal=null;for(const n of ns){const A=project(a,av,n),B=project(b,bv,n);if(A[1]<=B[0]||B[1]<=A[0])return null;const plus=A[1]-B[0],minus=B[1]-A[0];if(Math.min(plus,minus)<best){best=Math.min(plus,minus);normal=plus<minus?n:[-n[0],-n[1]];}}
+   return normal?{depth:best,n:normal}:null;
+ }
+ function collide(a,b,bounce){const c=contact(a,b);if(!c)return;const [x,y]=c.n,sep=(c.depth+.025)/2;a.x-=x*sep;a.y-=y*sep;b.x+=x*sep;b.y+=y*sep;
+   const v=(b.vx-a.vx)*x+(b.vy-a.vy)*y;if(v<0){const j=-(1+(bounce?.88:0))*v/2;a.vx-=j*x;a.vy-=j*y;b.vx+=j*x;b.vy+=j*y;if(bounce){if(a.verts)a.w+=rand(-.35,.35);if(b.verts)b.w+=rand(-.35,.35);}}
+ }
+ function draw(){parts.forEach(p=>p.el.setAttribute('transform',`translate(${p.x-p.hx} ${p.y-p.hy}) rotate(${p.a*180/Math.PI} ${p.hx} ${p.hy})`));}
+ function choose(){const angle=rand(0,Math.PI*2),slots=parts.map((_,i)=>{const a=angle+i*Math.PI*2/3+rand(-.3,.3),r=rand(30,52);return [297.5+Math.cos(a)*r,420.5+Math.sin(a)*r];});for(let i=2;i>0;i--){const j=Math.floor(rand(0,i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}parts.forEach((p,i)=>{p.tx=slots[i][0];p.ty=slots[i][1];p.tw=p.verts?rand(-1.3,1.3):0;});nextChange=clock+rand(1.3,2.1);}
+ function step(dt){clock+=dt;if(active&&clock>=nextChange)choose();for(const p of parts){const tx=active?p.tx:p.hx,ty=active?p.ty:p.hy;const k=active?5:18,damp=Math.exp(-(active?1.1:7)*dt);p.vx=(p.vx+(tx-p.x)*k*dt)*damp;p.vy=(p.vy+(ty-p.y)*k*dt)*damp;const speed=Math.hypot(p.vx,p.vy),max=active?95:160;if(speed>max){p.vx*=max/speed;p.vy*=max/speed;}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.verts){if(active)p.w+=(p.tw-p.w)*dt*1.6;else{const delta=Math.atan2(Math.sin(-p.a),Math.cos(-p.a));p.w=(p.w+delta*18*dt)*Math.exp(-7*dt);}p.a+=p.w*dt;}}
+   for(let j=0;j<12;j++)for(let i=0;i<parts.length;i++)for(let k=i+1;k<parts.length;k++)collide(parts[i],parts[k],active&&j===0);
+ }
+ function tick(now){raf=0;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;const n=Math.max(1,Math.ceil(dt*240));for(let i=0;i<n;i++)step(dt/n);if(!active&&parts.every(p=>Math.hypot(p.x-p.hx,p.y-p.hy)<.12&&Math.abs(Math.sin(p.a/2))<.003&&Math.hypot(p.vx,p.vy)<1)){parts.forEach(p=>{p.x=p.hx;p.y=p.hy;p.a=p.vx=p.vy=p.w=0;});draw();return;}draw();raf=requestAnimationFrame(tick);}
+ function update(){const next=(hover||focus)&&select.value==='constellation'&&!reduced.matches;if(next===active)return;active=next;if(active){choose();parts.forEach(p=>{p.vx+=rand(-15,15);p.vy+=rand(-15,15);});}if(!raf){last=performance.now();raf=requestAnimationFrame(tick);}}
+ trigger.addEventListener('pointerenter',()=>{hover=true;update();});trigger.addEventListener('pointerleave',()=>{hover=false;update();});trigger.addEventListener('focus',()=>{focus=true;update();});trigger.addEventListener('blur',()=>{focus=false;update();});select.addEventListener('change',update);reduced.addEventListener('change',update);
+})();
+</script>
+</body></html>
