@@ -37,7 +37,7 @@ p:last-child { margin-bottom: 0; }
 </main></div></section>
 <aside id="visual-panel" aria-label="Visual experiments">
   <section id="logo-panel" aria-label="VOA logo">
-    <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="static">static-logo</option></select>
+    <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option></select>
     <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
       <path id="logo-O" d="M297.1,400.5c11,0,20,9,20,20s-9,20-20,20-20-9-20-20S286,400.5,297.1,400.5"/>
       <polygon id="logo-A" points="317.3 440 363.3 440 340.3 401 317.3 440"/>
@@ -272,4 +272,17 @@ init();
  trigger.addEventListener('pointerenter',()=>{hover=true;update();});trigger.addEventListener('pointerleave',()=>{hover=false;update();});trigger.addEventListener('focus',()=>{focus=true;update();});trigger.addEventListener('blur',()=>{focus=false;update();});select.addEventListener('change',update);reduced.addEventListener('change',update);
 })();
 </script>
-</body></html>
+<script>
+(() => {
+ const trigger=document.querySelector('#logo-trigger'), svg=document.querySelector('#voa-logo'), menu=document.querySelector('#logo-menu');
+ const parts=['V','O','A'].map(id=>{const el=document.querySelector('#logo-'+id),g=document.createElementNS('http://www.w3.org/2000/svg','g');el.before(g);g.append(el);el.setAttribute('stroke','#1c1c1c');el.setAttribute('stroke-linejoin','miter');el.setAttribute('stroke-miterlimit','3');el.setAttribute('stroke-width','0');return {el,g,x:{V:254.7,O:297.1,A:340.3}[id],w:0,target:0};});
+ let raf=0,last=0;
+ function paint(){const [v,o,a]=parts;parts.forEach(p=>p.el.setAttribute('stroke-width',p.w.toFixed(3)));v.g.setAttribute('transform',`translate(${-0.65*(v.w+o.w)} 0)`);a.g.setAttribute('transform',`translate(${0.65*(a.w+o.w)} 0)`);}
+ function tick(now){raf=0;const dt=last?Math.min(50,now-last):16;last=now;let active=false;parts.forEach(p=>{p.w+=(p.target-p.w)*(1-Math.exp(-dt/95));if(Math.abs(p.target-p.w)<.015)p.w=p.target;else active=true;});paint();if(active)raf=requestAnimationFrame(tick);else last=0;}
+ function schedule(){if(!raf)raf=requestAnimationFrame(tick);}
+ function move(e){if(menu.value!=='weight')return;const matrix=svg.getScreenCTM();if(!matrix)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());parts.forEach(p=>{const f=Math.max(0,1-Math.hypot(q.x-p.x,(q.y-420.5)*.8)/58);p.target=9*f*f*(3-2*f);});schedule();}
+ function leave(){parts.forEach(p=>p.target=0);schedule();}
+ trigger.addEventListener('pointerenter',move);trigger.addEventListener('pointermove',move);trigger.addEventListener('pointerleave',leave);
+ menu.addEventListener('change',()=>{cancelAnimationFrame(raf);raf=0;last=0;parts.forEach(p=>{p.w=0;p.target=0;});paint();});
+})();
+</script></body></html>
