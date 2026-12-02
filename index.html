@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="la"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Typography Experiments</title>
+<link id="adobe-css" rel="stylesheet" href="https://use.typekit.net/lpy7vkx.css" onload="this.dataset.state='loaded'" onerror="this.dataset.state='error'">
+<style>
+@font-face { font-family: "Sofia Local"; src: local("Sofia Pro Variable"), local("Sofia Pro VAR"), local("SofiaProVAR"), local("SofiaProVAR-Regular"); font-weight: 100 900; font-style: normal; }
+* { box-sizing: border-box; }
+body { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 32px; background: #fff; color: #000; font-family: "sofia-pro-variable", "sofia-pro-var", "Sofia Local", "Sofia Pro Variable", Arial, sans-serif; font-size: 14px; font-weight: 500; font-style: normal; font-variation-settings: "wght" 500, "slnt" 0; line-height: 20px; letter-spacing: 0.3px; }
+main { width: 100%; max-width: 560px; }
+p { margin: 0 0 20px; }
+p:last-child { margin-bottom: 0; }
+.glyph { display: inline-block; vertical-align: baseline; font-weight: 500; font-variation-settings: "wght" 500, "slnt" 0; text-align: center; white-space: pre; }
+.word { display: inline-block; white-space: nowrap; }
+#experiment-menu { position: fixed; top: 16px; left: 16px; z-index: 10; font: 12px Arial, sans-serif; letter-spacing: 0; color: #000; background: #fff; border: 1px solid #ccc; border-radius: 0; padding: 6px 24px 6px 8px; max-width: calc(100vw - 32px); }
+
+#controls {position:fixed;top:16px;left:16px;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100vw - 32px);}
+#controls select {position:static;font:12px Arial,sans-serif;letter-spacing:0;color:#000;background:#fff;border:1px solid #ccc;border-radius:0;padding:6px 24px 6px 8px;max-width:100%;}
+#font-status {font:11px/1.3 Arial,sans-serif;color:#777;letter-spacing:0;max-width:260px;}
+</style></head><body><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><main data-experiment="font-weight-experiment">
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida</p>
+<p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+<p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.</p>
+<p>Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute.</p>
+</main>
+<script>
+const main = document.querySelector('main');
+let BASE = 500, PEAK = 900;
+const RADIUS = 105, HOLD = 300, FADE = 3200, DEPOSIT = 0.58, REENTRY = 0.18;
+const glyphs = [];
+let positions = [], frame = 0, pointer = null, trails = [];
+const menu = document.querySelector('#experiment-menu');
+const JUMP = 36, JUMP_RADIUS = 175, WAVELENGTH = 100;
+let mode = menu.value;
+let motion = [];
+let lastMotionTime = 0;
+
+const FONT_OPTIONS = [["Sofia Pro Variable", "sofia-pro-variable", 500, 900], ["Mundial", "mundial", 400, 700], ["Early Sans Variable", "early-sans-variable", 500, 900], ["Vesterbro Sans Variable", "vesterbro-sans-vf", 500, 900], ["CoFo Gothic Variable", "cofo-gothic-variable", 500, 900], ["Peridot PE Variable", "peridot-pe-variable", 500, 950], ["Area Variable", "area-variable", 500, 900], ["Mulish Variable", "mulish-variable", 500, 1000], ["Vesterbro Variable", "vesterbro-vf", 500, 800], ["Adobe Kis Variable", "adobe-kis-variable", 500, 800], ["Tiffin Latin Variable", "tiffin-latin-variable", 500, 900], ["Sole Serif Variable", "sole-serif-small-variable", 500, 900], ["Loretta Variable", "loretta-variable", 500, 800], ["Atlante Variable", "atlante-variable", 500, 900]];
+const fontMenu = document.querySelector('#font-menu');
+const fontStatus = document.querySelector('#font-status');
+let fontEpoch = 0;
+async function applyFont(){
+ const epoch=++fontEpoch, index=Number(fontMenu.value), [name,family,base,peak]=FONT_OPTIONS[index];
+ const fallback=[8,9,10,11,12,13].includes(index)?'Georgia, serif':'Arial, sans-serif';
+ fontStatus.hidden=false; fontStatus.textContent='Loading '+name+'…';
+ let loaded=false, failure="", registered=0;
+ try {
+   const normalize = f => f.trim().replace(/^["']|["']$/g,'').toLowerCase();
+   registered=[...document.fonts].filter(f=>normalize(f.family)===family && f.style==='normal').length;
+   const weights= index===1?[400,700]:[base,peak];
+   const results=await Promise.all(weights.map(w=>document.fonts.load(`${w} 14px "${family}"`, 'Lorem ipsum')));
+   loaded=results.every(fs=>fs.some(f=>f.status==='loaded' && normalize(f.family)===family));
+ } catch(e) { failure=e.name+': '+e.message; console.warn('Adobe font load failed',family,e); }
+ if(epoch!==fontEpoch)return;
+ BASE=base; PEAK=peak;
+ document.body.style.fontFamily=`"${family}", ${fallback}`;
+ document.body.style.fontWeight=BASE;
+ document.body.style.fontVariationSettings='normal';
+ fontStatus.hidden=loaded && index!==1;
+ const css=document.querySelector('#adobe-css');
+ const cssState=css.dataset.state || (css.sheet?'loaded':'unknown');
+ fontStatus.textContent=loaded?'Mundial: static weights 400 / 700.':name+' — '+(cssState==='error'?'Adobe CSS failed to load.':!registered?'No matching font-face registered (CSS: '+cssState+').':'Font-face registered, but font download failed. '+failure)+(location.protocol==='file:'?' Try localhost instead of file://.':'');
+ console.info('Font diagnostics',{family,registered,cssState,loaded,failure,protocol:location.protocol});
+ pointer=null;
+ trails=glyphs.map(()=>({strength:0,time:0,inside:false}));
+ measure();
+}
+fontMenu.addEventListener('change',applyFont);
+
+function resetMotion(){ motion = glyphs.map(()=>({x:0,y:0,a:0,vx:0,vy:0,va:0})); lastMotionTime=0; }
+function renderMotion(now){
+  const dt = lastMotionTime ? Math.min(2,Math.max(0.25,(now-lastMotionTime)/16.667)) : 1;
+  lastMotionTime=now;
+  let active=false;
+  glyphs.forEach((g,i)=>{
+    const p=positions[i], m=motion[i];
+    const dx=pointer?pointer.x-p.x:0, dy=pointer?pointer.y-p.y:0;
+    const d=pointer?Math.hypot(dx,dy):Infinity;
+    let tx=0,ty=0,ta=0;
+    const radius=mode==='cursor-is-lava'?65:mode==='font-magnetism-experiment'?70:145;
+    const f=Math.max(0,1-d/radius), fall=f*f*(3-2*f);
+    if(f>0){
+      const ux=d>0.01?dx/d:0, uy=d>0.01?dy/d:1;
+      if(mode==='cursor-is-lava'){
+        const force=12*fall; tx=-ux*force; ty=-uy*force;
+      } else if(mode==='font-magnetism-experiment'){
+        const force=Math.min(d*0.22,10*fall); tx=ux*force; ty=uy*force;
+      } else {
+        // Turn the top of each glyph toward the pointer, fading at the edge.
+        let angle=Math.atan2(dx,-dy)*180/Math.PI;
+        ta=angle*fall;
+      }
+    }
+    const spring=mode==='cursor-is-lava'?0.20:0.13, damping=Math.pow(0.75,dt);
+    for(const [key,vkey,target] of [['x','vx',tx],['y','vy',ty],['a','va',ta]]){
+      m[vkey]=(m[vkey]+(target-m[key])*spring*dt)*damping;
+      m[key]+=m[vkey]*dt;
+      if(Math.abs(m[key]-target)<0.02 && Math.abs(m[vkey])<0.02){m[key]=target;m[vkey]=0;}
+      else active=true;
+    }
+    g.style.transform=`translate(${m.x}px,${m.y}px) rotate(${m.a}deg)`;
+  });
+  if(active) schedule(); else lastMotionTime=0;
+}
+
+menu.addEventListener('change', () => {
+  mode = menu.value; main.dataset.experiment = mode; pointer = null;
+  trails = glyphs.map(() => ({strength:0,time:0,inside:false}));
+  glyphs.forEach(g => { g.style.transform = ''; delete g.dataset.weight; });
+  measure(); schedule();
+});
+async function init() {
+  await document.fonts.ready;
+  for (const p of main.querySelectorAll('p')) {
+    const words = p.textContent.trim().split(/\s+/);
+    p.replaceChildren();
+    words.forEach((word, i) => {
+      if(i) p.append(' ');
+      const wrapper = document.createElement('span'); wrapper.className = 'word';
+      for(const char of word) {
+        const span = document.createElement('span'); span.className = 'glyph'; span.textContent = char;
+        wrapper.append(span); glyphs.push(span);
+      }
+      p.append(wrapper);
+    });
+  }
+  trails = glyphs.map(() => ({strength:0, time:0, inside:false}));
+  measure();
+  main.addEventListener('pointermove', e => { const events = e.getCoalescedEvents?.() || []; for (const point of [...events,e]) { const next={x:point.clientX,y:point.clientY}; if(mode === "font-weight-experiment") stampSegment(pointer,next,performance.now()); pointer=next; } schedule(); });
+  main.addEventListener('pointerleave', () => {pointer=null; trails.forEach(t=>{t.inside=false;t.passPeak=0;}); schedule();});
+  // Keep the pointer field alive over displaced letters and adjacent whitespace.
+  document.addEventListener('pointermove', e=>{
+    if(mode==='font-weight-experiment'||mode==='font-jump-experiment') return;
+    const r=main.getBoundingClientRect();
+    pointer=e.clientX>=r.left-145&&e.clientX<=r.right+145&&e.clientY>=r.top-145&&e.clientY<=r.bottom+145&&!e.target.closest('#controls')?{x:e.clientX,y:e.clientY}:null;
+    schedule();
+  });
+  document.documentElement.addEventListener('pointerleave',()=>{pointer=null;schedule();});
+  window.addEventListener('resize', measure);
+  window.addEventListener('scroll', locate, {passive:true});
+  document.fonts.addEventListener('loadingdone', measure);
+  applyFont();
+}
+function measure() {
+  for(const g of glyphs) {delete g.dataset.weight; g.style.transform=''; g.dataset.jump='0'; g.style.width='auto'; g.style.fontWeight=BASE; g.style.fontVariationSettings="normal";}
+  const widths=glyphs.map(g=>g.getBoundingClientRect().width);
+  glyphs.forEach((g,i)=>g.style.width=widths[i]+'px');
+  resetMotion();
+  locate();
+}
+function locate() { positions=glyphs.map(g=>{const previous=g.style.transform;g.style.transform='none';const r=g.getBoundingClientRect();g.style.transform=previous;return {x:r.x+r.width/2,y:r.y+r.height/2};}); schedule(); }
+function schedule(){if(!frame) frame=requestAnimationFrame(render);}
+function remaining(trail, now) {
+  const t = Math.max(0, Math.min(1, (now-trail.time-HOLD)/FADE));
+  return trail.strength * (1-t*t*(3-2*t));
+}
+function stampSegment(from,to,now){
+  from=from||to;
+  const dx=to.x-from.x,dy=(to.y-from.y)*1.5;
+  const length=dx*dx+dy*dy;
+  positions.forEach((p,i)=>{
+    const px=p.x-from.x,py=(p.y-from.y)*1.5;
+    const u=length?Math.max(0,Math.min(1,(px*dx+py*dy)/length)):0;
+    const d=Math.hypot(px-u*dx,py-u*dy);
+    const t=Math.max(0,1-d/RADIUS);
+    const strength=t*t*(3-2*t);
+    const trail=trails[i];
+    const endDistance=Math.hypot(p.x-to.x,(p.y-to.y)*1.5);
+    const endT=Math.max(0,1-endDistance/RADIUS);
+    const endStrength=endT*endT*(3-2*endT);
+    const current=remaining(trail,now);
+    // Deposit once per pass; a stationary pointer does not accumulate.
+    if(strength>=REENTRY && !trail.inside) {
+      trail.strength=Math.min(1,current+DEPOSIT*strength);
+      trail.time=now;
+      trail.passPeak=strength;
+    } else if(trail.inside && strength>(trail.passPeak||0)) {
+      trail.strength=Math.min(1,current+DEPOSIT*(strength-(trail.passPeak||0)));
+      trail.time=now;
+      trail.passPeak=strength;
+    }
+    if(endStrength>=REENTRY) {
+      trail.strength=Math.max(remaining(trail,now),DEPOSIT*endStrength);
+      trail.time=now;
+    }
+    if(strength>0 && strength<REENTRY && current<DEPOSIT*strength) {trail.strength=DEPOSIT*strength;trail.time=now;}
+    trail.inside=endStrength>=REENTRY;
+    if(!trail.inside) trail.passPeak=0;
+  });
+}
+function render(now){
+  frame=0;
+  if(!positions.length) return;
+  if(mode === 'font-jump-experiment') {
+    let moving = false;
+    glyphs.forEach((g,i) => {
+      const p = positions[i];
+      const d = pointer ? Math.hypot(p.x-pointer.x,(p.y-pointer.y)*1.5) : Infinity;
+      const t = Math.max(0,1-d/JUMP_RADIUS);
+      // Alternating crests and troughs with a smooth radial falloff.
+      const target = t > 0 ? -JUMP * Math.cos(2*Math.PI*d/WAVELENGTH) * t*t*(3-2*t) : 0;
+      const old = Number(g.dataset.jump)||0;
+      const next = Math.abs(target-old)<0.05 ? target : old+(target-old)*0.28;
+      g.dataset.jump=String(next); g.style.transform=`translateY(${next}px)`;
+      if(next!==target) moving=true;
+    });
+    if(moving) schedule();
+    return;
+  }
+  if(mode !== "font-weight-experiment") { if(motion.length===glyphs.length) renderMotion(now); return; }
+  if(pointer) stampSegment(pointer,pointer,now);
+  let active=false;
+  glyphs.forEach((g,i)=>{
+    const strength=remaining(trails[i],now);
+    const weight=BASE===400 && PEAK===700 ? (strength>=0.5?700:400) : Math.round(BASE+(PEAK-BASE)*strength);
+    if(weight>BASE) active=true;
+    if(g.dataset.weight!==String(weight)) {g.style.fontWeight=weight;g.style.fontVariationSettings="normal";g.dataset.weight=weight;}
+  });
+  if(active||pointer) schedule();
+}
+init();
+</script></body></html>
