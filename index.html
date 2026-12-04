@@ -156,8 +156,8 @@ async function applyFont(){
  measure();
 }
 fontMenu.addEventListener('change',()=>{if(mode==='arizona-serif-axis'){menu.value='font-weight-experiment';menu.dispatchEvent(new Event('change'));}else applyFont();});
-function arizonaMode(){++fontEpoch; if(!arizonaReady){azStatus.textContent='Extract and select ABCArizonaSuperfamilyVariableTrial.ttf';return;} BASE=400;PEAK=700;document.body.style.fontFamily='"Arizona Local Trial",sans-serif';document.body.style.fontWeight=400;fontStatus.hidden=true;pointer=null;measure();schedule();}
-azFile.addEventListener('change',async()=>{const file=azFile.files[0];if(!file)return;try{const face=new FontFace('Arizona Local Trial',await file.arrayBuffer(),{weight:'200 700'});await face.load();if(arizonaFace)document.fonts.delete(arizonaFace);arizonaFace=face;document.fonts.add(face);arizonaReady=true;azStatus.textContent='Arizona loaded locally — move over the letters.';if(mode==='arizona-serif-axis')arizonaMode();}catch(e){azStatus.textContent='Could not load font: '+e.message;}});
+function arizonaMode(){++fontEpoch; if(!arizonaReady){azStatus.textContent='Extract and select ABCArizonaSuperfamilyVariableTrial.ttf';return;} BASE=400;PEAK=700;trails=glyphs.map(()=>({strength:0,time:0,inside:false}));document.body.style.fontFamily='"Arizona Local Trial",sans-serif';document.body.style.fontWeight=400;fontStatus.hidden=true;pointer=null;measure();schedule();}
+azFile.addEventListener('change',async()=>{const file=azFile.files[0];if(!file)return;try{const face=new FontFace('Arizona Local Trial',await file.arrayBuffer(),{weight:'200 700'});await face.load();if(arizonaFace)document.fonts.delete(arizonaFace);arizonaFace=face;document.fonts.add(face);arizonaReady=true;azStatus.textContent='Arizona loaded locally — hover to paint a serif trail (3.5 s).';if(mode==='arizona-serif-axis')arizonaMode();}catch(e){azStatus.textContent='Could not load font: '+e.message;}});
 azAxis.addEventListener('input',()=>{azValue.textContent=azAxis.value;if(mode==='arizona-serif-axis'&&arizonaReady){measure();schedule();}});
 
 function resetMotion(){ motion = glyphs.map(()=>({x:0,y:0,a:0,vx:0,vy:0,va:0})); lastMotionTime=0; }
@@ -219,7 +219,7 @@ async function init() {
   }
   trails = glyphs.map(() => ({strength:0, time:0, inside:false}));
   measure();
-  main.addEventListener('pointermove', e => { const events = e.getCoalescedEvents?.() || []; for (const point of [...events,e]) { const next={x:point.clientX,y:point.clientY}; if(mode === "font-weight-experiment") stampSegment(pointer,next,performance.now()); pointer=next; } schedule(); });
+  main.addEventListener('pointermove', e => { const events = e.getCoalescedEvents?.() || []; for (const point of [...events,e]) { const next={x:point.clientX,y:point.clientY}; if(mode === "font-weight-experiment" || (mode==="arizona-serif-axis"&&arizonaReady)) stampSegment(pointer,next,performance.now()); pointer=next; } schedule(); });
   main.addEventListener('pointerleave', () => {pointer=null; trails.forEach(t=>{t.inside=false;t.passPeak=0;}); schedule();});
   // Keep the pointer field alive over displaced letters and adjacent whitespace.
   document.addEventListener('pointermove', e=>{
@@ -301,7 +301,24 @@ function render(now){
     if(moving) schedule();
     return;
   }
-  if(mode==='arizona-serif-axis'){if(!arizonaReady)return;let moving=false;const base=+azAxis.value;glyphs.forEach((g,i)=>{const p=positions[i];const d=pointer?Math.hypot(p.x-pointer.x,(p.y-pointer.y)*1.5):Infinity;const q=Math.max(0,1-d/105),t=q*q*(3-2*q);const target=base+(100-base)*t;const old=Number(g.dataset.serif);const next=Math.abs(target-old)<.05?target:old+(target-old)*.18;g.dataset.serif=next;g.style.fontVariationSettings='"SRFF" '+next+', "wght" 400, "wdth" 100, "slnt" 0';if(next!==target)moving=true;});if(moving)schedule();return;}
+  if(mode==='arizona-serif-axis'){
+    if(!arizonaReady)return;
+    const base=+azAxis.value;
+    let active=false;
+    glyphs.forEach((g,i)=>{
+      const p=positions[i];
+      const d=pointer?Math.hypot(p.x-pointer.x,(p.y-pointer.y)*1.5):Infinity;
+      const q=Math.max(0,1-d/RADIUS), local=q*q*(3-2*q);
+      const memory=remaining(trails[i],now);
+      const target=base+(100-base)*Math.max(local,memory);
+      const old=Number(g.dataset.serif)||0;
+      const next=Math.abs(target-old)<.08?target:old+(target-old)*.32;
+      g.dataset.serif=next;
+      g.style.fontVariationSettings='"SRFF" '+next.toFixed(2)+', "wght" 400, "wdth" 100, "slnt" 0';
+      if(memory>.0001||next!==target)active=true;
+    });
+    if(active)schedule();return;
+  }
   if(mode==='hidden-serif'||mode==='word-to-image') return;
   if(mode !== "font-weight-experiment") { if(motion.length===glyphs.length) renderMotion(now); return; }
   if(pointer) stampSegment(pointer,pointer,now);
