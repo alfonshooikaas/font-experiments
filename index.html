@@ -398,7 +398,7 @@ init();
  const ctx=canvas.getContext('2d'); if(!ctx)return;
  let tiles=[],w=0,h=0,raf=0,last=0,mouse=null,ready=false;
  const effect=stage.id==="photo-stage"?document.querySelector("#image-menu"):null;
- let nextChange=0; const constellation=()=>effect?.value==="constellation";
+ let nextChange=0, activeTile=null; const constellation=()=>effect?.value==="constellation";
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const image=new Image(); image.src='./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg';
  function schedule(){if(!raf)raf=requestAnimationFrame(draw);}
@@ -407,7 +407,7 @@ init();
   const dpr=Math.min(devicePixelRatio||1,2);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   const cols=page?3:Math.max(3,Math.round(w/(open?145:72))),rows=page?3:Math.max(2,Math.round(h/(open?125:64)));
-  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:page?w/cols*.50:open?Math.min(48,w/cols*.38):w/cols*.52,bh:page?h/rows*.48:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0,index:j*cols+i,ox:0,oy:0,vx:0,vy:0,tx:0,ty:0});
+  activeTile=null;tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:page?w/cols*.50:open?Math.min(48,w/cols*.38):w/cols*.52,bh:page?h/rows*.48:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0,index:j*cols+i,ox:0,oy:0,vx:0,vy:0,tx:0,ty:0});
   schedule();
  }
  function choose(){
@@ -431,21 +431,26 @@ init();
   const con=constellation(),live=con&&!!mouse&&!reduced.matches;
   if(live&&now>=nextChange){choose();nextChange=now+1800+Math.random()*650;}
   if(con){
+   const nearest=mouse?tiles.reduce((best,t)=>!best||Math.hypot(t.x+t.ox-mouse.x,t.y+t.oy-mouse.y)<Math.hypot(best.x+best.ox-mouse.x,best.y+best.oy-mouse.y)?t:best,null):null;
+   if(!mouse)activeTile=null;
+   else if(!activeTile||!nearest||Math.hypot(activeTile.x+activeTile.ox-mouse.x,activeTile.y+activeTile.oy-mouse.y)>Math.hypot(nearest.x+nearest.ox-mouse.x,nearest.y+nearest.oy-mouse.y)+12)activeTile=nearest;
+   for(const t of tiles){const target=t===activeTile?1.65:1;t.s+=(target-t.s)*k;if(Math.abs(target-t.s)<.001)t.s=target;else moving=true;}
+   stage.style.cursor=activeTile?'pointer':'default';
    const ratio=image.naturalWidth/image.naturalHeight;
    const steps=Math.max(1,Math.ceil(dt*120)),step=dt/steps;
    for(let n=0;n<steps;n++){
     for(const t of tiles){
-     const tx=live?t.tx:0,ty=live?t.ty:0;
-     const damping=Math.exp(-(live?3:7)*step);
-     t.vx=(t.vx+(tx-t.ox)*(live?13:24)*step)*damping;
-     t.vy=(t.vy+(ty-t.oy)*(live?13:24)*step)*damping;
+     const tx=live?(t===activeTile?mouse.x-t.x:t.tx):0,ty=live?(t===activeTile?mouse.y-t.y:t.ty):0;
+     const damping=Math.exp(-(live?(t===activeTile?9:3):7)*step);
+     t.vx=(t.vx+(tx-t.ox)*(live?(t===activeTile?42:13):24)*step)*damping;
+     t.vy=(t.vy+(ty-t.oy)*(live?(t===activeTile?42:13):24)*step)*damping;
      t.ox+=t.vx*step;t.oy+=t.vy*step;
-     const bw=Math.min(t.bw,t.bh*ratio),bh=bw/ratio;
+     const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;
      const x=Math.max(bw/2,Math.min(w-bw/2,t.x+t.ox)),y=Math.max(bh/2,Math.min(h-bh/2,t.y+t.oy));
      if(x!==t.x+t.ox)t.vx*=-.75;if(y!==t.y+t.oy)t.vy*=-.75;t.ox=x-t.x;t.oy=y-t.y;
     }
     for(let pass=0;pass<8;pass++)for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){
-     const a=tiles[i],b=tiles[j],aw=Math.min(a.bw,a.bh*ratio),bw=Math.min(b.bw,b.bh*ratio);
+     const a=tiles[i],b=tiles[j],aw=Math.min(a.bw,a.bh*ratio)*a.s,bw=Math.min(b.bw,b.bh*ratio)*b.s;
      const dx=b.x+b.ox-a.x-a.ox,dy=b.y+b.oy-a.y-a.oy;
      const px=(aw+bw)/2+2-Math.abs(dx),py=(aw+bw)/(2*ratio)+2-Math.abs(dy);
      if(px<=0||py<=0)continue;
@@ -454,10 +459,10 @@ init();
      const rel=(b[vel]-a[vel])*sign;if(rel<0){const impulse=-(1+(live?.8:0))*rel/2;a[vel]-=sign*impulse;b[vel]+=sign*impulse;}
     }
    }
-   for(const t of tiles){t.s=1;t.c=0;if(!live&&Math.abs(t.ox)+Math.abs(t.oy)+Math.abs(t.vx)+Math.abs(t.vy)<.12){t.ox=t.oy=t.vx=t.vy=0;}else moving=true;}
+   for(const t of tiles){t.c=0;if(!live&&Math.abs(t.ox)+Math.abs(t.oy)+Math.abs(t.vx)+Math.abs(t.vy)<.12){t.ox=t.oy=t.vx=t.vy=0;}else moving=true;}
    if(live)moving=true;
   }else{
-
+  stage.style.cursor='default';
   for(const t of tiles){const d=mouse?Math.hypot(t.x-mouse.x,t.y-mouse.y):Infinity;const q=Math.max(0,1-d/radius);const f=q*q*(3-2*q);const target=1+(page?1.0:3.1)*f;t.s+=(target-t.s)*k;t.c+=(f-t.c)*k;if(Math.abs(target-t.s)>.001||Math.abs(f-t.c)>.001)moving=true;}
   }
   ctx.clearRect(0,0,w,h);
@@ -465,7 +470,7 @@ init();
   for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x+(con?t.ox:0)-bw/2,t.y+(con?t.oy:0)-bh/2,bw,bh);if(page){ctx.filter='none';ctx.fillStyle='#1c1c1c';ctx.font='12px Arial, sans-serif';ctx.textBaseline='top';ctx.fillText('Slachthuisdistrict / '+String(t.index+1).padStart(2,'0'),t.x-bw/2,t.y+bh/2+7,Math.max(1,w/3-12));}}
   ctx.filter='none';if(moving)schedule();else last=0;
  }
- effect?.addEventListener('change',()=>{nextChange=0;tiles.forEach(t=>{t.ox=t.oy=t.vx=t.vy=t.tx=t.ty=0;t.s=1;t.c=0;});schedule();});
+ effect?.addEventListener('change',()=>{nextChange=0;activeTile=null;tiles.forEach(t=>{t.ox=t.oy=t.vx=t.vy=t.tx=t.ty=0;t.s=1;t.c=0;});schedule();});
  stage.addEventListener('pointerenter',()=>{nextChange=0;});
  stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};schedule();});
  stage.addEventListener('pointerleave',()=>{mouse=null;schedule();});
