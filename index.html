@@ -354,7 +354,7 @@ init();
 })();
 </script><script>
 (()=>{
- function initGrid(stage,open){
+ function initGrid(stage,open,page=false){
  const canvas=stage.querySelector('canvas'), img=stage.querySelector('img');
  const ctx=canvas.getContext('2d'); if(!ctx)return;
  let tiles=[],w=0,h=0,raf=0,last=0,mouse=null,ready=false;
@@ -365,8 +365,8 @@ init();
   w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;
   const dpr=Math.min(devicePixelRatio||1,2);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const cols=Math.max(3,Math.round(w/(open?145:72))),rows=Math.max(2,Math.round(h/(open?125:64)));
-  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:open?Math.min(48,w/cols*.38):w/cols*.52,bh:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0});
+  const cols=page?3:Math.max(3,Math.round(w/(open?145:72))),rows=page?3:Math.max(2,Math.round(h/(open?125:64)));
+  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:page?w/cols*.50:open?Math.min(48,w/cols*.38):w/cols*.52,bh:page?h/rows*.48:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0,index:j*cols+i});
   schedule();
  }
  function draw(now){
@@ -374,10 +374,10 @@ init();
   const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
   const k=reduced.matches?1:1-Math.exp(-dt*10);let moving=false;
   const radius=Math.min(w,h)*.42;
-  for(const t of tiles){const d=mouse?Math.hypot(t.x-mouse.x,t.y-mouse.y):Infinity;const q=Math.max(0,1-d/radius);const f=q*q*(3-2*q);const target=1+3.1*f;t.s+=(target-t.s)*k;t.c+=(f-t.c)*k;if(Math.abs(target-t.s)>.001||Math.abs(f-t.c)>.001)moving=true;}
+  for(const t of tiles){const d=mouse?Math.hypot(t.x-mouse.x,t.y-mouse.y):Infinity;const q=Math.max(0,1-d/radius);const f=q*q*(3-2*q);const target=1+(page?1.0:3.1)*f;t.s+=(target-t.s)*k;t.c+=(f-t.c)*k;if(Math.abs(target-t.s)>.001||Math.abs(f-t.c)>.001)moving=true;}
   ctx.clearRect(0,0,w,h);
   const ratio=image.naturalWidth/image.naturalHeight;
-  for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x-bw/2,t.y-bh/2,bw,bh);}
+  for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x-bw/2,t.y-bh/2,bw,bh);if(page){ctx.filter='none';ctx.fillStyle='#1c1c1c';ctx.font='12px Arial, sans-serif';ctx.textBaseline='top';ctx.fillText('Slachthuisdistrict / '+String(t.index+1).padStart(2,'0'),t.x-bw/2,t.y+bh/2+7,Math.max(1,w/3-12));}}
   ctx.filter='none';if(moving)schedule();else last=0;
  }
  stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};schedule();});
@@ -389,7 +389,7 @@ init();
  }
  initGrid(document.querySelector('#photo-stage'),false);
  initGrid(document.querySelector('#open-photo-stage'),true);
- initGrid(document.querySelector('#page-photo-stage'),false);
+ initGrid(document.querySelector('#page-photo-stage'),false,true);
 })();
 </script><script>
 (()=>{
