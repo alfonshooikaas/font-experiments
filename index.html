@@ -65,7 +65,35 @@ main[data-experiment="word-to-image"] .word{cursor:default}
 #word-reveal img{width:100%;height:100%;object-fit:cover;display:block}
 #word-reveal.visible{opacity:1;transform:scale(1)}
 @media(prefers-reduced-motion:reduce){.reorder-card,#word-reveal,main[data-experiment="hidden-serif"] .glyph,main[data-experiment="hidden-serif"] .glyph::after{transition:none}}
-</style></head><body><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
+
+body{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:48px}
+#view-menu{position:fixed;right:20px;top:10px;z-index:100;font:12px Arial,sans-serif;background:#fff;border:1px solid #ccc;padding:6px 12px;color:#111}
+#third-panel{position:relative;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0}
+#third-panel::before{content:'';position:absolute;left:0;top:20px;bottom:20px;width:1px;background:#bcbcbc;pointer-events:none}
+#third-panel::after{content:'';position:absolute;top:50%;left:20px;right:20px;height:1px;background:#bcbcbc;pointer-events:none}
+.scale-panel{position:relative;min-height:0;min-width:0;padding:48px 20px 20px;display:grid;place-items:center}
+.study-label{position:absolute;left:20px;top:16px;font:12px Arial,sans-serif}
+.scale-stage{position:relative;overflow:hidden;width:100%;height:100%;display:grid;place-items:center}
+.scale-stage img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+.scale-detail{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .24s;background-repeat:no-repeat;clip-path:circle(0px at 50% 50%)}
+.scale-stage canvas{position:absolute;pointer-events:none;display:none}
+#page-study[hidden]{display:none}
+body.page-mode{display:block;overflow:auto;height:auto;min-height:100vh}
+body.page-mode #left-panel,body.page-mode #visual-panel,body.page-mode #third-panel{display:none}
+#page-study{padding:0 6vw}
+.page-head{display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #ccc}
+.page-intro{min-height:85vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.velocity-type{font-size:clamp(38px,7vw,112px);font-weight:500;line-height:1.04;letter-spacing:-.045em;margin:0 0 30px;transform-origin:center}
+.page-projects{padding:40px 0 80px;border-top:1px solid #ccc}
+.page-projects h2{font-size:14px;font-weight:500;margin:0 0 30px}
+.page-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px}
+.page-project{border:0;background:white;text-align:left;padding:0;cursor:pointer;font:inherit;color:inherit;transition:opacity .35s}
+.page-project img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:8px;transition:filter .35s,opacity .35s}
+.page-project-grid.has-focus .page-project:not(.focused) img{filter:grayscale(1);opacity:.2}
+.page-project-grid.has-focus .page-project:not(.focused) span{opacity:.45}
+@media(max-width:850px){body:not(.page-mode){grid-template-columns:repeat(3,minmax(280px,1fr));overflow:auto}.page-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.scale-detail,.page-project,.page-project img{transition:none}}
+</style></head><body><select id="view-menu" aria-label="Test environment"><option value="typo">typo test</option><option value="page">page test</option></select><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
     <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option></select>
     <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
       <path id="logo-O" d="M297.1,400.5c11,0,20,9,20,20s-9,20-20,20-20-9-20-20S286,400.5,297.1,400.5"/>
@@ -78,9 +106,9 @@ main[data-experiment="word-to-image"] .word{cursor:default}
 <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium.</p>
 </main></div></section></div>
 <aside id="visual-panel" aria-label="Visual experiments">
-  <section id="open-grid-panel" aria-label="Open image grid"><select id="grid-experiment" aria-label="Photo experiment"><option value="reorder">reconfigure — anchored grid</option><option value="hover">open hover grid</option></select><button id="grid-regenerate" type="button">New composition</button><div class="grid-stage" id="open-photo-stage"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Open interactive image grid"></canvas></div></section>
+  <section id="open-grid-panel" aria-label="Open image grid"><select id="grid-experiment" aria-label="Photo experiment"><option value="hover">open hover grid</option><option value="reorder">reconfigure — anchored grid</option></select><button id="grid-regenerate" type="button">New composition</button><div class="grid-stage" id="open-photo-stage"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Open interactive image grid"></canvas></div></section>
   <section id="empty-panel" aria-label="Interactive image grid"><div id="photo-stage"><img id="photo-original" src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive grid of VOA photographs"></canvas></div></section>
-</aside>
+</aside><aside id="third-panel"><section class="scale-panel"><span class="study-label">07 — Hidden scale / local lens</span><div class="scale-stage" data-kind="lens"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict"><div class="scale-detail"></div></div></section><section class="scale-panel"><span class="study-label">07 — Hidden scale / elastic image</span><div class="scale-stage" data-kind="elastic"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict"><canvas></canvas></div></section></aside><section id="page-study" hidden><header class="page-head">VOA <span>Selected work — interaction study</span></header><section class="page-intro"><h1 class="velocity-type">Seeing possibilities.<br>Discovering hidden beauty.</h1><p>Verbijzondering van het alledaagse.</p></section><section class="page-projects"><h2>Selected work</h2><div class="page-project-grid"><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 1"><span>Slachthuisdistrict / study 01</span></button><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 2"><span>Slachthuisdistrict / study 02</span></button><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 3"><span>Slachthuisdistrict / study 03</span></button><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 4"><span>Slachthuisdistrict / study 04</span></button><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 5"><span>Slachthuisdistrict / study 05</span></button><button class="page-project" type="button" aria-pressed="false"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict — image study 6"><span>Slachthuisdistrict / study 06</span></button></div></section><section class="page-intro"><h1 class="velocity-type">Look again.<br>See differently.</h1><p>Scroll fast. Then stop.</p></section></section>
 <script>
 const main = document.querySelector('main');
 let BASE = 500, PEAK = 900;
@@ -397,5 +425,28 @@ function layout(){if(stage.hidden)return;cards.forEach((c,i)=>{const W=c.slot.cl
 function generate(){cards.forEach((c,i)=>{const choices=[0,1,2,3,4,5,6,7,8].filter(a=>a!==c.anchor&&(selected<0||i===selected||a!==4));c.anchor=choices[Math.floor(Math.random()*choices.length)];c.scale=.96+Math.random()*.08;});layout();}
 function mode(){const on=select.value==='reorder';stage.hidden=!on;old.hidden=on;button.hidden=!on;if(on)generate();}
 select.addEventListener('change',mode);button.addEventListener('click',()=>{selected=-1;generate();});new ResizeObserver(layout).observe(stage);mode();
+})();
+</script><script>
+(()=>{
+const menu=document.querySelector('#view-menu'),page=document.querySelector('#page-study');
+menu.addEventListener('change',()=>{const on=menu.value==='page';document.body.classList.toggle('page-mode',on);page.hidden=!on;window.scrollTo(0,0);requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let lastY=0,lastTime=0,velocity=0,skew=0,raf=0;
+function tick(now){raf=0;const dt=Math.min(50,now-(lastTime||now-16));lastTime=now;velocity*=Math.exp(-dt/95);skew+=(Math.max(-8,Math.min(8,velocity*3))-skew)*(1-Math.exp(-dt/85));if(Math.abs(skew)<.015&&Math.abs(velocity)<.01)skew=velocity=0;page.querySelectorAll('.velocity-type').forEach(el=>el.style.transform='skewY('+skew+'deg)');if(skew||velocity)raf=requestAnimationFrame(tick);}
+let scrollTime=performance.now();window.addEventListener('scroll',()=>{const now=performance.now(),y=scrollY;if(!page.hidden&&!reduced.matches){velocity=(y-lastY)/Math.max(12,now-scrollTime);if(!raf){lastTime=now;raf=requestAnimationFrame(tick);}}lastY=y;scrollTime=now;},{passive:true});
+const grid=page.querySelector('.page-project-grid'),projects=[...grid.querySelectorAll('button')];let pinned=null;
+function focus(el){grid.classList.toggle('has-focus',!!el);projects.forEach(p=>{p.classList.toggle('focused',p===el);p.setAttribute('aria-pressed',String(p===pinned));});}
+projects.forEach(p=>{p.addEventListener('pointerenter',()=>focus(p));p.addEventListener('pointerleave',()=>focus(pinned));p.addEventListener('focus',()=>focus(p));p.addEventListener('blur',()=>focus(pinned));p.addEventListener('click',()=>{pinned=pinned===p?null:p;focus(pinned);});});
+document.querySelectorAll('.scale-stage').forEach(stage=>{
+ const img=stage.querySelector('img'),lens=stage.querySelector('.scale-detail'),canvas=stage.querySelector('canvas'),ctx=canvas?.getContext('2d');let rect=null,point=null,amount=0,frame=0,last=0;
+ function fit(){if(!img.naturalWidth)return;const w=stage.clientWidth,h=stage.clientHeight,k=Math.min(w/img.naturalWidth,h/img.naturalHeight);if(!k)return;rect={w:img.naturalWidth*k,h:img.naturalHeight*k,x:(w-img.naturalWidth*k)/2,y:(h-img.naturalHeight*k)/2};if(canvas&&ctx){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(rect.w*dpr));canvas.height=Math.max(1,Math.round(rect.h*dpr));Object.assign(canvas.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'});ctx.setTransform(dpr,0,0,dpr,0,0);}schedule();}
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
+ function draw(now){frame=0;if(!rect)return;const dt=last?Math.min(50,now-last):16;last=now;const target=point?1:0;amount+=(target-amount)*(reduced.matches?1:1-Math.exp(-dt/110));if(Math.abs(target-amount)<.005)amount=target;const p=point||prev;if(!p)return;const r=rect;
+ if(lens){const z=1+.8*amount,rad=Math.min(r.w,r.h)*.24;Object.assign(lens.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',backgroundImage:'url("'+img.src+'")',backgroundSize:r.w*z+'px '+r.h*z+'px',backgroundPosition:(p.x*(1-z))+'px '+(p.y*(1-z))+'px',clipPath:'circle('+rad+'px at '+p.x+'px '+p.y+'px)',opacity:amount});}
+ if(ctx&&canvas){canvas.style.display=amount?'block':'none';img.style.visibility=amount?'hidden':'visible';if(amount){ctx.clearRect(0,0,r.w,r.h);const n=56,rad=Math.min(r.w,r.h)*.32;for(let j=0;j<n;j++){const y=j*r.h/n,h=r.h/n;const f=Math.exp(-Math.pow((y+h/2-p.y)/rad,2))*amount;const zoom=1+.22*f;const sy=Math.max(0,Math.min(r.h-h/zoom,p.y+(y-p.y)/zoom));const sx=Math.max(0,Math.min(r.w-r.w/zoom,p.x*(1-1/zoom)));ctx.drawImage(img,sx/r.w*img.naturalWidth,sy/r.h*img.naturalHeight,img.naturalWidth/zoom,h/r.h*img.naturalHeight/zoom,0,y,r.w,h+.5);}}}
+ if(amount!==target)schedule();else last=0;
+ }
+ let prev=null;stage.addEventListener('pointermove',e=>{if(!rect)return;const b=stage.getBoundingClientRect(),x=e.clientX-b.left-rect.x,y=e.clientY-b.top-rect.y;point=x>=0&&y>=0&&x<=rect.w&&y<=rect.h?{x,y}:null;if(point)prev=point;schedule();});stage.addEventListener('pointerleave',()=>{point=null;schedule();});img.addEventListener('load',fit);new ResizeObserver(fit).observe(stage);if(img.complete)fit();
+});
 })();
 </script></body></html>
