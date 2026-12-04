@@ -96,7 +96,7 @@ body.page-mode #left-panel,body.page-mode #visual-panel,body.page-mode #third-pa
 #page-photo-stage{position:relative;width:100%;height:72vh;min-height:320px;overflow:hidden;display:grid;place-items:center}
 #page-photo-stage img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain}
 #page-photo-stage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:none}
-#arizona-controls{font:12px/1.5 Arial,sans-serif;letter-spacing:0;max-width:100%}#arizona-controls label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#arizona-controls input[type=file]{max-width:100%;font-size:11px}#arizona-controls[hidden]{display:none}</style></head><body><select id="view-menu" aria-label="Test environment"><option value="typo">typo test</option><option value="page">page test</option></select><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
+#arizona-controls{font:12px/1.5 Arial,sans-serif;letter-spacing:0;max-width:100%}#arizona-controls label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#arizona-controls input[type=file]{max-width:100%;font-size:11px}#arizona-controls[hidden]{display:none}#empty-panel{padding:52px 20px 20px}</style></head><body><select id="view-menu" aria-label="Test environment"><option value="typo">typo test</option><option value="page">page test</option></select><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
     <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option></select>
     <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
       <path id="logo-O" d="M297.1,400.5c11,0,20,9,20,20s-9,20-20,20-20-9-20-20S286,400.5,297.1,400.5"/>
@@ -110,7 +110,7 @@ body.page-mode #left-panel,body.page-mode #visual-panel,body.page-mode #third-pa
 </main></div></section></div>
 <aside id="visual-panel" aria-label="Visual experiments">
   <section id="open-grid-panel" aria-label="Open image grid"><select id="grid-experiment" aria-label="Photo experiment"><option value="hover">open hover grid</option><option value="reorder">reconfigure — anchored grid</option></select><button id="grid-regenerate" type="button">New composition</button><div class="grid-stage" id="open-photo-stage"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Open interactive image grid"></canvas></div></section>
-  <section id="empty-panel" aria-label="Interactive image grid"><div id="photo-stage"><img id="photo-original" src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive grid of VOA photographs"></canvas></div></section>
+  <section id="empty-panel" aria-label="Interactive image grid"><select id="image-menu" aria-label="Lower image grid effect"><option value="scale">scale grid</option><option value="constellation">image constellations</option></select><div id="photo-stage"><img id="photo-original" src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive grid of VOA photographs"></canvas></div></section>
 </aside><aside id="third-panel"><section class="scale-panel"><span class="study-label">07 — Hidden scale / local lens</span><div class="scale-stage" data-kind="lens"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict"><div class="scale-detail"></div></div></section><section class="scale-panel"><span class="study-label">07 — Hidden scale / elastic image</span><div class="scale-stage" data-kind="elastic"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="Slachthuisdistrict"><canvas></canvas></div></section></aside><section id="page-study" hidden><header class="page-head">VOA <span>Selected work — interaction study</span></header><section class="page-intro"><h1 class="velocity-type">Seeing possibilities.<br>Discovering hidden beauty.</h1><p>Verbijzondering van het alledaagse.</p></section><section class="page-projects"><h2>Selected work</h2><div id="page-photo-stage" aria-label="Interactive VOA photo grid"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Photos enlarge and regain color near the pointer"></canvas></div></section><section class="page-intro"><h1 class="velocity-type">Look again.<br>See differently.</h1><p>Scroll fast. Then stop.</p></section></section>
 <script>
 const main = document.querySelector('main');
@@ -380,6 +380,8 @@ init();
  const canvas=stage.querySelector('canvas'), img=stage.querySelector('img');
  const ctx=canvas.getContext('2d'); if(!ctx)return;
  let tiles=[],w=0,h=0,raf=0,last=0,mouse=null,ready=false;
+ const effect=stage.id==="photo-stage"?document.querySelector("#image-menu"):null;
+ let nextChange=0; const constellation=()=>effect?.value==="constellation";
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const image=new Image(); image.src='./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg';
  function schedule(){if(!raf)raf=requestAnimationFrame(draw);}
@@ -388,20 +390,66 @@ init();
   const dpr=Math.min(devicePixelRatio||1,2);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   const cols=page?3:Math.max(3,Math.round(w/(open?145:72))),rows=page?3:Math.max(2,Math.round(h/(open?125:64)));
-  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:page?w/cols*.50:open?Math.min(48,w/cols*.38):w/cols*.52,bh:page?h/rows*.48:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0,index:j*cols+i});
+  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:page?w/cols*.50:open?Math.min(48,w/cols*.38):w/cols*.52,bh:page?h/rows*.48:open?Math.min(36,h/rows*.38):h/rows*.52,s:1,c:0,index:j*cols+i,ox:0,oy:0,vx:0,vy:0,tx:0,ty:0});
   schedule();
+ }
+ function choose(){
+  const ratio=image.naturalWidth/image.naturalHeight||1;
+  const placed=[];
+  for(const t of tiles){
+   const bw=Math.min(t.bw,t.bh*ratio),bh=bw/ratio;
+   let x=t.x,y=t.y;
+   for(let tries=0;tries<70;tries++){
+    const xx=bw/2+4+Math.random()*Math.max(0,w-bw-8),yy=bh/2+4+Math.random()*Math.max(0,h-bh-8);
+    if(placed.every(p=>Math.abs(p.x-xx)>(p.bw+bw)/2+5||Math.abs(p.y-yy)>(p.bh+bh)/2+5)){x=xx;y=yy;break;}
+   }
+   placed.push({x,y,bw,bh});t.tx=x-t.x;t.ty=y-t.y;
+  }
  }
  function draw(now){
   raf=0;if(!ready||!w||!h)return;
   const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
   const k=reduced.matches?1:1-Math.exp(-dt*10);let moving=false;
   const radius=Math.min(w,h)*.42;
+  const con=constellation(),live=con&&!!mouse&&!reduced.matches;
+  if(live&&now>=nextChange){choose();nextChange=now+1800+Math.random()*650;}
+  if(con){
+   const ratio=image.naturalWidth/image.naturalHeight;
+   const steps=Math.max(1,Math.ceil(dt*120)),step=dt/steps;
+   for(let n=0;n<steps;n++){
+    for(const t of tiles){
+     const tx=live?t.tx:0,ty=live?t.ty:0;
+     const damping=Math.exp(-(live?3:7)*step);
+     t.vx=(t.vx+(tx-t.ox)*(live?13:24)*step)*damping;
+     t.vy=(t.vy+(ty-t.oy)*(live?13:24)*step)*damping;
+     t.ox+=t.vx*step;t.oy+=t.vy*step;
+     const bw=Math.min(t.bw,t.bh*ratio),bh=bw/ratio;
+     const x=Math.max(bw/2,Math.min(w-bw/2,t.x+t.ox)),y=Math.max(bh/2,Math.min(h-bh/2,t.y+t.oy));
+     if(x!==t.x+t.ox)t.vx*=-.75;if(y!==t.y+t.oy)t.vy*=-.75;t.ox=x-t.x;t.oy=y-t.y;
+    }
+    for(let pass=0;pass<8;pass++)for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){
+     const a=tiles[i],b=tiles[j],aw=Math.min(a.bw,a.bh*ratio),bw=Math.min(b.bw,b.bh*ratio);
+     const dx=b.x+b.ox-a.x-a.ox,dy=b.y+b.oy-a.y-a.oy;
+     const px=(aw+bw)/2+2-Math.abs(dx),py=(aw+bw)/(2*ratio)+2-Math.abs(dy);
+     if(px<=0||py<=0)continue;
+     const axis=px<py?'x':'y',pos=axis==='x'?'ox':'oy',vel=axis==='x'?'vx':'vy',sign=(axis==='x'?dx:dy)>=0?1:-1,sep=(Math.min(px,py)+.01)/2;
+     a[pos]-=sign*sep;b[pos]+=sign*sep;
+     const rel=(b[vel]-a[vel])*sign;if(rel<0){const impulse=-(1+(live?.8:0))*rel/2;a[vel]-=sign*impulse;b[vel]+=sign*impulse;}
+    }
+   }
+   for(const t of tiles){t.s=1;t.c=0;if(!live&&Math.abs(t.ox)+Math.abs(t.oy)+Math.abs(t.vx)+Math.abs(t.vy)<.12){t.ox=t.oy=t.vx=t.vy=0;}else moving=true;}
+   if(live)moving=true;
+  }else{
+
   for(const t of tiles){const d=mouse?Math.hypot(t.x-mouse.x,t.y-mouse.y):Infinity;const q=Math.max(0,1-d/radius);const f=q*q*(3-2*q);const target=1+(page?1.0:3.1)*f;t.s+=(target-t.s)*k;t.c+=(f-t.c)*k;if(Math.abs(target-t.s)>.001||Math.abs(f-t.c)>.001)moving=true;}
+  }
   ctx.clearRect(0,0,w,h);
   const ratio=image.naturalWidth/image.naturalHeight;
-  for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x-bw/2,t.y-bh/2,bw,bh);if(page){ctx.filter='none';ctx.fillStyle='#1c1c1c';ctx.font='12px Arial, sans-serif';ctx.textBaseline='top';ctx.fillText('Slachthuisdistrict / '+String(t.index+1).padStart(2,'0'),t.x-bw/2,t.y+bh/2+7,Math.max(1,w/3-12));}}
+  for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x+(con?t.ox:0)-bw/2,t.y+(con?t.oy:0)-bh/2,bw,bh);if(page){ctx.filter='none';ctx.fillStyle='#1c1c1c';ctx.font='12px Arial, sans-serif';ctx.textBaseline='top';ctx.fillText('Slachthuisdistrict / '+String(t.index+1).padStart(2,'0'),t.x-bw/2,t.y+bh/2+7,Math.max(1,w/3-12));}}
   ctx.filter='none';if(moving)schedule();else last=0;
  }
+ effect?.addEventListener('change',()=>{nextChange=0;tiles.forEach(t=>{t.ox=t.oy=t.vx=t.vy=t.tx=t.ty=0;t.s=1;t.c=0;});schedule();});
+ stage.addEventListener('pointerenter',()=>{nextChange=0;});
  stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};schedule();});
  stage.addEventListener('pointerleave',()=>{mouse=null;schedule();});
  function loaded(){ready=true;img.style.visibility='hidden';canvas.style.display='block';resize();}
