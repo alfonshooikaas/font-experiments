@@ -38,7 +38,7 @@ p:last-child { margin-bottom: 0; }
 #photo-canvas {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;}
 #image-status {position:absolute;bottom:12px;left:20px;right:20px;font:11px/1.3 Arial,sans-serif;color:#777;letter-spacing:0;}
 #image-upload {position:absolute;bottom:12px;right:20px;font:11px Arial,sans-serif;z-index:6;}
-</style></head><body><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
+#empty-panel{padding:20px;}#photo-stage{overflow:hidden;}#photo-canvas{pointer-events:none;}</style></head><body><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida</p>
 <p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
 <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.</p>
@@ -53,7 +53,7 @@ p:last-child { margin-bottom: 0; }
       <polygon id="logo-V" points="231.7 401 254.7 440 277.7 401 231.7 401"/>
     </svg></div>
   </section>
-  <section id="empty-panel" aria-label="Image experiments"><select id="image-menu" aria-label="Image experiment"><option value="0">static-image</option><option value="1">fake-3d-image</option><option value="2">distorted-pixels</option><option value="3">mouseover-rgb-shift</option><option value="4">square-lens-distortion</option><option value="5">lookbook-hover</option></select><div id="photo-stage"><img id="photo-original" src="https://www.vo-a.com/assets/bulkUpload/Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive photograph"></canvas></div><div id="image-status" role="status" hidden></div><button id="image-upload" hidden>Load local photo</button><input id="image-file" type="file" accept="image/*" hidden></section>
+  <section id="empty-panel" aria-label="Interactive image grid"><div id="photo-stage"><img id="photo-original" src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive grid of VOA photographs"></canvas></div></section>
 </aside>
 <script>
 const main = document.querySelector('main');
@@ -296,32 +296,36 @@ init();
 })();
 </script><script>
 (()=>{
-const stage=document.querySelector('#photo-stage'), canvas=document.querySelector('#photo-canvas'), img=document.querySelector('#photo-original'), menu=document.querySelector('#image-menu'), status=document.querySelector('#image-status'), upload=document.querySelector('#image-upload'), file=document.querySelector('#image-file');
-const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
-function fail(message){status.hidden=false;status.textContent=message;upload.hidden=false;canvas.style.display='none';img.style.visibility='visible';}
-if(!gl){fail('WebGL unavailable.');upload.hidden=true;return;}
-const vert=`attribute vec2 a; varying vec2 uv; void main(){uv=(a+1.0)*0.5;gl_Position=vec4(a,0.,1.);}`;
-const frag=`precision highp float; varying vec2 uv; uniform sampler2D photo; uniform vec2 mouse, velocity, size; uniform float amount,time; uniform int mode;
-vec3 sampleAt(vec2 p){return texture2D(photo,clamp(p,vec2(.001),vec2(.999))).rgb;}
-void main(){vec2 p=uv; vec2 d=(uv-mouse)*size; float r=length(d); float radius=min(size.x,size.y)*.33; float f=exp(-3.0*r*r/(radius*radius)); vec2 dir=d/max(r,.01); vec2 edge=min(uv,1.0-uv); float border=smoothstep(0.,.065,min(edge.x,edge.y)); vec2 shift=vec2(0.); float rgb=0.;
-if(mode==1){float depth=dot(sampleAt(uv),vec3(.299,.587,.114));shift=(mouse-.5)*(.012+.028*depth)*border*amount;}
-if(mode==2){shift=(velocity*.09 + dir*vec2(9.)/size*sin(r*.13-time*2.)* .65)*f*amount*border;}
-if(mode==3){shift=dir*vec2(13.)/size*f*sin(r*.075)*amount*border;rgb=3.0*f*amount*border;}
-if(mode==4){float square=max(abs(d.x),abs(d.y));float lens=1.-smoothstep(radius*.64,radius*.92,square);shift=-(uv-mouse)*.22*lens*amount*border;rgb=2.8*lens*amount*border;}
-if(mode==5){float bands=sin(uv.y*26.+time*.8);shift=vec2(bands*12./size.x,0.)*f*amount*border;rgb=1.5*f*amount*border;}
-vec3 c=sampleAt(p+shift);if(rgb>0.){vec2 off=dir*rgb/size;c.r=sampleAt(p+shift+off).r;c.b=sampleAt(p+shift-off).b;}gl_FragColor=vec4(c,1.);}`;
-function compile(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
-let program;try{program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));}catch(e){fail('Shader unavailable: '+e.message);return;}
-gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-const U=Object.fromEntries(['photo','mouse','velocity','size','amount','time','mode'].map(k=>[k,gl.getUniformLocation(program,k)]));const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-let ready=false, source=null, raf=0, last=0, hover=false, amt=0, m=[.5,.5], target=[.5,.5], vel=[0,0];
-function resize(){if(!source)return;const w=stage.clientWidth,h=stage.clientHeight,ratio=Math.min(w/source.naturalWidth,h/source.naturalHeight);if(!(ratio>0))return;const cw=source.naturalWidth*ratio,ch=source.naturalHeight*ratio,dpr=Math.min(devicePixelRatio||1,2);canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.width=Math.max(1,Math.round(cw*dpr));canvas.height=Math.max(1,Math.round(ch*dpr));gl.viewport(0,0,canvas.width,canvas.height);schedule();}
-function useImage(im){try{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);if(gl.getError()!==gl.NO_ERROR)throw Error('texture upload failed');source=im;ready=true;status.hidden=true;upload.hidden=true;resize();canvas.style.display='block';img.style.visibility='hidden';schedule();}catch(e){fail('Photo blocked for WebGL. Load a local copy or host image.jpg beside index.html.');}}
-function load(url,cors,onFail){const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>useImage(im);im.onerror=onFail;im.src=url;}
-load('image.jpg',false,()=>load(img.src,true,()=>fail('Photo blocked for WebGL. Load a local copy or host image.jpg beside index.html.')));
-upload.onclick=()=>file.click();file.onchange=()=>{if(file.files[0]){const u=URL.createObjectURL(file.files[0]);load(u,false,()=>fail('Could not load photo.'));}};
-function schedule(){if(!raf)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(!ready)return;const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;const k=1-Math.exp(-dt*12);for(let i=0;i<2;i++){let old=m[i];m[i]+=(target[i]-m[i])*k;vel[i]+=(Math.max(-1,Math.min(1,(m[i]-old)/Math.max(dt,.001)))-vel[i])*k;}const goal=hover&&menu.value!=='0'?1:0;amt+=(goal-amt)*(1-Math.exp(-dt*7));if(Math.abs(amt-goal)<.001)amt=goal;gl.uniform1i(U.photo,0);gl.uniform2fv(U.mouse,m);gl.uniform2fv(U.velocity,vel);gl.uniform2f(U.size,canvas.clientWidth,canvas.clientHeight);gl.uniform1f(U.amount,amt);gl.uniform1f(U.time,now/1000);gl.uniform1i(U.mode,+menu.value);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(hover&&menu.value!=='0'||amt>0||Math.abs(vel[0])+Math.abs(vel[1])>.001)schedule();else last=0;}
-canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();target=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];hover=true;schedule();});canvas.addEventListener('pointerleave',()=>{hover=false;schedule();});menu.addEventListener('change',()=>{hover=false;amt=0;vel=[0,0];schedule();});new ResizeObserver(resize).observe(stage);
+ const stage=document.querySelector('#photo-stage'), canvas=document.querySelector('#photo-canvas'), img=document.querySelector('#photo-original');
+ const ctx=canvas.getContext('2d'); if(!ctx)return;
+ let tiles=[],w=0,h=0,raf=0,last=0,mouse=null,ready=false;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const image=new Image(); image.src='./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg';
+ function schedule(){if(!raf)raf=requestAnimationFrame(draw);}
+ function resize(){
+  w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=Math.max(3,Math.round(w/72)),rows=Math.max(2,Math.round(h/64));
+  tiles=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)tiles.push({x:(i+.5)*w/cols,y:(j+.5)*h/rows,bw:w/cols*.52,bh:h/rows*.52,s:1,c:0});
+  schedule();
+ }
+ function draw(now){
+  raf=0;if(!ready||!w||!h)return;
+  const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
+  const k=reduced.matches?1:1-Math.exp(-dt*10);let moving=false;
+  const radius=Math.min(w,h)*.42;
+  for(const t of tiles){const d=mouse?Math.hypot(t.x-mouse.x,t.y-mouse.y):Infinity;const q=Math.max(0,1-d/radius);const f=q*q*(3-2*q);const target=1+3.1*f;t.s+=(target-t.s)*k;t.c+=(f-t.c)*k;if(Math.abs(target-t.s)>.001||Math.abs(f-t.c)>.001)moving=true;}
+  ctx.clearRect(0,0,w,h);
+  const ratio=image.naturalWidth/image.naturalHeight;
+  for(const t of [...tiles].sort((a,b)=>a.s-b.s)){const bw=Math.min(t.bw,t.bh*ratio)*t.s,bh=bw/ratio;ctx.filter='grayscale('+Math.round((1-t.c)*100)+'%)';ctx.drawImage(image,t.x-bw/2,t.y-bh/2,bw,bh);}
+  ctx.filter='none';if(moving)schedule();else last=0;
+ }
+ stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};schedule();});
+ stage.addEventListener('pointerleave',()=>{mouse=null;schedule();});
+ function loaded(){ready=true;img.style.visibility='hidden';canvas.style.display='block';resize();}
+ image.onload=loaded;if(image.complete&&image.naturalWidth)loaded();
+ image.onerror=()=>{img.style.visibility='visible';};
+ new ResizeObserver(resize).observe(stage);
 })();
 </script></body></html>
