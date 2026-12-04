@@ -48,6 +48,23 @@ p:last-child { margin-bottom: 0; }
 #open-photo-stage{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;display:grid;place-items:center;}
 #open-photo-stage img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;}
 #open-photo-stage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:none;}
+
+#open-grid-panel{position:relative;padding:52px 20px 20px}
+#grid-experiment,#grid-regenerate{position:absolute;top:16px;z-index:5;font:12px Arial,sans-serif;letter-spacing:0;border:1px solid #ccc;background:white;color:#111;padding:6px 8px;border-radius:0}
+#grid-experiment{left:20px;max-width:60%}#grid-regenerate{right:20px;cursor:pointer}
+#open-photo-stage[hidden]{display:none}
+#reorder-stage{position:relative;width:100%;height:100%;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+#reorder-stage[hidden]{display:none}
+.reorder-slot{position:relative;min-width:0;min-height:0}
+.reorder-card{position:absolute;padding:0;border:0;background:none;cursor:pointer;transition:left .65s cubic-bezier(.22,.75,.22,1),top .65s cubic-bezier(.22,.75,.22,1),width .65s cubic-bezier(.22,.75,.22,1),height .65s cubic-bezier(.22,.75,.22,1)}
+.reorder-card img{width:100%;height:100%;object-fit:cover;display:block}
+main[data-experiment="hidden-serif"] .glyph{position:relative;transition:color .18s}
+main[data-experiment="hidden-serif"] .glyph::after{content:attr(data-char);font-family:"adobe-kis-variable",Georgia,serif;position:absolute;inset:0;pointer-events:none;color:#111;opacity:var(--serif,0);transition:opacity .15s}
+main[data-experiment="word-to-image"] .word{cursor:default}
+#word-reveal{position:fixed;z-index:30;pointer-events:none;overflow:hidden;opacity:0;transform:scale(.88);transition:opacity .22s,transform .35s cubic-bezier(.22,.75,.22,1);transform-origin:center;background:#fff}
+#word-reveal img{width:100%;height:100%;object-fit:cover;display:block}
+#word-reveal.visible{opacity:1;transform:scale(1)}
+@media(prefers-reduced-motion:reduce){.reorder-card,#word-reveal,main[data-experiment="hidden-serif"] .glyph,main[data-experiment="hidden-serif"] .glyph::after{transition:none}}
 </style></head><body><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
     <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option></select>
     <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
@@ -55,13 +72,13 @@ p:last-child { margin-bottom: 0; }
       <polygon id="logo-A" points="317.3 440 363.3 440 340.3 401 317.3 440"/>
       <polygon id="logo-V" points="231.7 401 254.7 440 277.7 401 231.7 401"/>
     </svg></div>
-  </section><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
+  </section><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option><option value="hidden-serif">hidden-serif — typographic lens</option><option value="word-to-image">word-to-image — hidden photography</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
 <p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt.</p>
 <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium.</p>
 </main></div></section></div>
 <aside id="visual-panel" aria-label="Visual experiments">
-  <section id="open-grid-panel" aria-label="Open image grid"><div class="grid-stage" id="open-photo-stage"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Open interactive image grid"></canvas></div></section>
+  <section id="open-grid-panel" aria-label="Open image grid"><select id="grid-experiment" aria-label="Photo experiment"><option value="reorder">reconfigure — anchored grid</option><option value="hover">open hover grid</option></select><button id="grid-regenerate" type="button">New composition</button><div class="grid-stage" id="open-photo-stage"><img src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas aria-label="Open interactive image grid"></canvas></div></section>
   <section id="empty-panel" aria-label="Interactive image grid"><div id="photo-stage"><img id="photo-original" src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg" alt="VOA — Slachthuisdistrict"><canvas id="photo-canvas" aria-label="Interactive grid of VOA photographs"></canvas></div></section>
 </aside>
 <script>
@@ -171,7 +188,7 @@ async function init() {
   main.addEventListener('pointerleave', () => {pointer=null; trails.forEach(t=>{t.inside=false;t.passPeak=0;}); schedule();});
   // Keep the pointer field alive over displaced letters and adjacent whitespace.
   document.addEventListener('pointermove', e=>{
-    if(mode==='font-weight-experiment'||mode==='font-jump-experiment') return;
+    if(['font-weight-experiment','font-jump-experiment','hidden-serif','word-to-image'].includes(mode)) return;
     const r=main.getBoundingClientRect();
     pointer=e.clientX>=r.left-145&&e.clientX<=r.right+145&&e.clientY>=r.top-145&&e.clientY<=r.bottom+145&&e.target.closest('#text-panel')&&!e.target.closest('#controls')?{x:e.clientX,y:e.clientY}:null;
     schedule();
@@ -249,6 +266,7 @@ function render(now){
     if(moving) schedule();
     return;
   }
+  if(mode==='hidden-serif'||mode==='word-to-image') return;
   if(mode !== "font-weight-experiment") { if(motion.length===glyphs.length) renderMotion(now); return; }
   if(pointer) stampSegment(pointer,pointer,now);
   let active=false;
@@ -340,5 +358,44 @@ init();
  }
  initGrid(document.querySelector('#photo-stage'),false);
  initGrid(document.querySelector('#open-photo-stage'),true);
+})();
+</script><script>
+(()=>{
+const main=document.querySelector('main'),menu=document.querySelector('#experiment-menu');
+const reveal=document.createElement('div');reveal.id='word-reveal';reveal.setAttribute('aria-hidden','true');
+const photo=document.createElement('img');photo.src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg";photo.alt='';reveal.append(photo);document.body.append(reveal);
+let lastWord=null,serifGlyphs=[];
+function reset(){for(const g of serifGlyphs){g.style.removeProperty('--serif');g.style.removeProperty('color');}serifGlyphs=[];reveal.classList.remove('visible');lastWord=null;}
+menu.addEventListener('change',()=>{reset();if(menu.value==='hidden-serif')document.fonts.load('500 14px "adobe-kis-variable"').catch(()=>{});});
+main.addEventListener('pointermove',e=>{
+ if(menu.value==='hidden-serif'){
+  if(!serifGlyphs.length){serifGlyphs=[...main.querySelectorAll('.glyph')];for(const g of serifGlyphs)g.dataset.char=g.textContent;}
+  for(const g of serifGlyphs){const r=g.getBoundingClientRect();const d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);const q=Math.max(0,Math.min(1,(90-d)/45));const t=q*q*(3-2*q);g.style.setProperty('--serif',t);g.style.color='rgba(0,0,0,'+(1-t)+')';}
+ }else if(menu.value==='word-to-image'){
+  const word=e.target.closest('.word');if(!word){reveal.classList.remove('visible');lastWord=null;return;}
+  if(word===lastWord)return;lastWord=word;const r=word.getBoundingClientRect(), panel=document.querySelector('#text-panel').getBoundingClientRect();
+  const w=Math.min(180,panel.width-24),h=w*.66;const x=Math.max(panel.left+12,Math.min(panel.right-w-12,r.left+r.width/2-w/2));const y=Math.max(8,Math.min(innerHeight-h-8,r.top+r.height/2-h/2));
+  Object.assign(reveal.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});reveal.classList.add('visible');
+ }
+});
+main.addEventListener('pointerleave',reset);
+document.querySelector('#text-panel').addEventListener('scroll',reset,{passive:true});
+})();
+</script><script>
+(()=>{
+const panel=document.querySelector('#open-grid-panel'),old=document.querySelector('#open-photo-stage'),select=document.querySelector('#grid-experiment'),button=document.querySelector('#grid-regenerate');
+const stage=document.createElement('div');stage.id='reorder-stage';panel.append(stage);
+let selected=-1;
+const cards=[4/3,3/4,4/3,3/4,4/3,4/3].map((ratio,i)=>{
+ const slot=document.createElement('div');slot.className='reorder-slot';
+ const card=document.createElement('button');card.type='button';card.className='reorder-card';card.setAttribute('aria-label','Focus image '+(i+1));card.setAttribute('aria-pressed','false');
+ const img=document.createElement('img');img.src="./Evabloem_VOA_Slachthuisdistrict-26-003__ScaleWidthWzc0MF0.jpg";img.alt='VOA Slachthuisdistrict';card.append(img);slot.append(card);stage.append(slot);
+ card.addEventListener('click',()=>{selected=selected===i?-1:i;generate();});
+ return {slot,card,ratio,anchor:-1,scale:1};
+});
+function layout(){if(stage.hidden)return;cards.forEach((c,i)=>{const W=c.slot.clientWidth,H=c.slot.clientHeight;if(!W||!H)return;const focus=selected===i;const k=focus?1:(selected<0?.72:.52)*c.scale;const w=Math.min(W,H*c.ratio)*k,h=w/c.ratio;const a=focus?4:c.anchor;Object.assign(c.card.style,{width:w+'px',height:h+'px',left:(W-w)*(a%3)/2+'px',top:(H-h)*Math.floor(a/3)/2+'px'});c.card.setAttribute('aria-pressed',String(focus));});}
+function generate(){cards.forEach((c,i)=>{const choices=[0,1,2,3,4,5,6,7,8].filter(a=>a!==c.anchor&&(selected<0||i===selected||a!==4));c.anchor=choices[Math.floor(Math.random()*choices.length)];c.scale=.96+Math.random()*.08;});layout();}
+function mode(){const on=select.value==='reorder';stage.hidden=!on;old.hidden=on;button.hidden=!on;if(on)generate();}
+select.addEventListener('change',mode);button.addEventListener('click',()=>{selected=-1;generate();});new ResizeObserver(layout).observe(stage);mode();
 })();
 </script></body></html>
