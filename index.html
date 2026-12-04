@@ -113,13 +113,13 @@ body.page-mode #left-panel,body.page-mode #visual-panel,body.page-mode #third-pa
 #discovery-stage[data-effect=oppen]:is(:hover,:focus-visible) .caption-default{transform:translateY(-12px);opacity:0}
 #discovery-stage[data-effect=oppen]:is(:hover,:focus-visible) .caption-hidden{transform:translateY(0);opacity:1}
 @media(prefers-reduced-motion:reduce){.discovery-inset,.discovery-caption span{transition:none}}
-</style></head><body><select id="view-menu" aria-label="Test environment"><option value="typo">typo test</option><option value="page">page test</option></select><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
-    <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option></select>
+#logo-game{position:absolute;inset:48px 20px 12px;width:calc(100% - 40px);height:calc(100% - 60px);touch-action:none;cursor:grab;z-index:3;display:none}#logo-panel.game-mode #logo-trigger{visibility:hidden}#logo-panel.game-mode #logo-game{display:block}#logo-game:active{cursor:grabbing}</style></head><body><select id="view-menu" aria-label="Test environment"><option value="typo">typo test</option><option value="page">page test</option></select><div id="left-panel"><section id="logo-panel" aria-label="VOA logo">
+    <select id="logo-menu" aria-label="Logo experiment"><option value="constellation">random-constellation</option><option value="weight">logo-weight-experiment</option><option value="static">static-logo</option><option value="pong">logo-pong</option><option value="play">logo-play — drag &amp; throw</option></select>
     <div id="logo-trigger" tabindex="0" aria-label="Animate VOA logo"><svg id="voa-logo" xmlns="http://www.w3.org/2000/svg" viewBox="231.7 400.5 131.6 40" role="img" aria-label="VOA" fill="#1c1c1c">
       <path id="logo-O" d="M297.1,400.5c11,0,20,9,20,20s-9,20-20,20-20-9-20-20S286,400.5,297.1,400.5"/>
       <polygon id="logo-A" points="317.3 440 363.3 440 340.3 401 317.3 440"/>
       <polygon id="logo-V" points="231.7 401 254.7 440 277.7 401 231.7 401"/>
-    </svg></div>
+    </svg></div><canvas id="logo-game" aria-label="Interactive VOA logo playground"></canvas>
   </section><section id="text-panel" aria-label="Typography experiments"><div id="controls"><select id="experiment-menu" aria-label="Select experiment"><option value="font-weight-experiment">font-weight-experiment</option><option value="font-jump-experiment">font-jump-experiment</option><option value="cursor-is-lava">cursor-is-lava</option><option value="font-rotation-experiment">font-rotation-experiment</option><option value="font-magnetism-experiment">font-magnetism-experiment</option><option value="arizona-serif-axis">Arizona — real serif axis</option><option value="hidden-serif">hidden-serif — typographic lens</option><option value="word-to-image">word-to-image — hidden photography</option></select><select id="font-menu" aria-label="Select font"><option value="0">Sofia Pro Variable</option><option value="1">Mundial</option><option value="2">Early Sans Variable</option><option value="3">Vesterbro Sans Variable</option><option value="4">CoFo Gothic Variable</option><option value="5">Peridot PE Variable</option><option value="6">Area Variable</option><option value="7">Mulish Variable</option><option value="8">Vesterbro Variable</option><option value="9">Adobe Kis Variable</option><option value="10">Tiffin Latin Variable</option><option value="11">Sole Serif Variable</option><option value="12">Loretta Variable</option><option value="13">Atlante Variable</option></select><div id="arizona-controls" hidden><label>Arizona trial (.ttf) <input id="arizona-file" type="file" accept=".ttf,.otf,.woff2"></label><label>Serif axis <input id="arizona-axis" type="range" min="0" max="100" value="0"><output id="arizona-value">0</output></label><span id="arizona-status" role="status">Load the variable trial font locally.</span></div><span id="font-status" role="status" hidden></span></div><div id="text-stage"><main data-experiment="font-weight-experiment">
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
 <p>orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt.</p>
@@ -542,4 +542,49 @@ document.querySelectorAll('.scale-stage').forEach(stage=>{
  let prev=null;stage.addEventListener('pointermove',e=>{if(!rect)return;const b=stage.getBoundingClientRect(),x=e.clientX-b.left-rect.x,y=e.clientY-b.top-rect.y;point=x>=0&&y>=0&&x<=rect.w&&y<=rect.h?{x,y}:null;if(point)prev=point;schedule();});stage.addEventListener('pointerleave',()=>{point=null;schedule();});img.addEventListener('load',fit);new ResizeObserver(fit).observe(stage);if(img.complete)fit();
 });
 })();
-</script><script>(()=>{const panel=document.querySelector('#discovery-panel'),menu=document.querySelector('#discovery-menu'),stage=document.querySelector('#discovery-stage'),lens=panel.querySelector('.scale-stage');function apply(){const isLens=menu.value==='lens';stage.hidden=isLens;lens.hidden=!isLens;stage.dataset.effect=menu.value;}menu.addEventListener('change',apply);apply();})();</script></body></html>
+</script><script>(()=>{const panel=document.querySelector('#discovery-panel'),menu=document.querySelector('#discovery-menu'),stage=document.querySelector('#discovery-stage'),lens=panel.querySelector('.scale-stage');function apply(){const isLens=menu.value==='lens';stage.hidden=isLens;lens.hidden=!isLens;stage.dataset.effect=menu.value;}menu.addEventListener('change',apply);apply();})();</script><script>
+(()=>{
+ const panel=document.querySelector('#logo-panel'), menu=document.querySelector('#logo-menu'), canvas=document.querySelector('#logo-game'), ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const parts=[{id:'V',hx:-42.8,hy:-6.5,verts:[[-23,-13],[0,26],[23,-13]]},{id:'O',hx:-.4,hy:0,r:20},{id:'A',hx:42.8,hy:6.5,verts:[[-23,13],[23,13],[0,-26]]}].map(p=>({...p,x:p.hx,y:p.hy,a:0,vx:0,vy:0,w:0}));
+ let W=0,H=0,S=1,cx=0,cy=0,hover=false,drag=null,mouse=null,raf=0,last=0,returning=false,round=0;
+ const enabled=()=>['pong','play'].includes(menu.value);
+ const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+ function verts(p){const c=Math.cos(p.a),s=Math.sin(p.a);return p.verts.map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c]);}
+ function bounds(p){if(p.r)return [p.x-p.r,p.x+p.r,p.y-p.r,p.y+p.r];const v=verts(p);return [Math.min(...v.map(q=>q[0])),Math.max(...v.map(q=>q[0])),Math.min(...v.map(q=>q[1])),Math.max(...v.map(q=>q[1]))];}
+ function axes(v){return v.map((p,i)=>{const q=v[(i+1)%v.length],x=q[1]-p[1],y=p[0]-q[0],d=Math.hypot(x,y);return [x/d,y/d];});}
+ function project(p,v,n){const c=p.x*n[0]+p.y*n[1];if(p.r)return [c-p.r,c+p.r];const a=v.map(q=>q[0]*n[0]+q[1]*n[1]);return [Math.min(...a),Math.max(...a)];}
+ function contact(a,b){const av=a.verts?verts(a):null,bv=b.verts?verts(b):null;const ns=[...(av?axes(av):[]),...(bv?axes(bv):[])];if(a.r||b.r){const c=a.r?a:b,v=av||bv;if(v){const q=v.reduce((best,p)=>Math.hypot(p[0]-c.x,p[1]-c.y)<Math.hypot(best[0]-c.x,best[1]-c.y)?p:best);const dx=q[0]-c.x,dy=q[1]-c.y,d=Math.hypot(dx,dy);if(d>1e-8)ns.push([dx/d,dy/d]);}}let depth=Infinity,n=null;for(const ax of ns){const A=project(a,av,ax),B=project(b,bv,ax);if(A[1]<=B[0]||B[1]<=A[0])return null;const p=A[1]-B[0],m=B[1]-A[0];if(Math.min(p,m)<depth){depth=Math.min(p,m);n=p<m?ax:[-ax[0],-ax[1]];}}return n?{depth,n}:null;}
+ function inv(p){return p===drag?.p||menu.value==='pong'&&p.id!=='O'?0:1;}
+ function collide(a,b){const c=contact(a,b);if(!c)return;const [x,y]=c.n,ia=inv(a),ib=inv(b),sum=ia+ib;if(!sum)return;const sep=(c.depth+.02)/sum;a.x-=x*sep*ia;a.y-=y*sep*ia;b.x+=x*sep*ib;b.y+=y*sep*ib;const rel=(b.vx-a.vx)*x+(b.vy-a.vy)*y;if(rel<0){const j=-1.87*rel/sum;a.vx-=j*x*ia;a.vy-=j*y*ia;b.vx+=j*x*ib;b.vy+=j*y*ib;if(menu.value==='play'){if(a.verts&&ia)a.w+=j*.008;if(b.verts&&ib)b.w-=j*.008;}}}
+ function wall(p){const b=bounds(p),l=-cx/S+3,r=(W-cx)/S-3,t=-cy/S+3,d=(H-cy)/S-3;if(b[0]<l){p.x+=l-b[0];if(p.vx<0)p.vx*=-.86;}if(b[1]>r){p.x-=b[1]-r;if(p.vx>0)p.vx*=-.86;}if(b[2]<t){p.y+=t-b[2];if(p.vy<0)p.vy*=-.86;}if(b[3]>d){p.y-=b[3]-d;if(p.vy>0)p.vy*=-.86;}}
+ function home(){parts.forEach(p=>{p.x=p.hx;p.y=p.hy;p.a=p.vx=p.vy=p.w=0;});}
+ function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(cx,cy);ctx.scale(S,S);ctx.fillStyle='#1c1c1c';for(const p of parts){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.beginPath();if(p.r)ctx.arc(0,0,p.r,0,Math.PI*2);else{p.verts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}ctx.fill();ctx.restore();}ctx.restore();}
+ function resize(){W=canvas.clientWidth;H=canvas.clientHeight;if(!W||!H)return;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);S=Math.min(1,W/150,H/50);cx=W/2;cy=H/2;draw();}
+ function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-cx)/S,y:(e.clientY-r.top-cy)/S};}
+ function schedule(){if(!raf){last=0;raf=requestAnimationFrame(tick);}}
+ function start(){if(hover)return;hover=true;returning=false;round++;if(menu.value==='pong'&&!reduced.matches){const o=parts[1];o.vx=85*(round%2?1:-1);o.vy=65; }schedule();}
+ function stop(){hover=false;mouse=null;drag=null;returning=true;schedule();}
+ function tick(now){raf=0;if(!enabled()||!W||!H)return;const dt=last?Math.min(.035,(now-last)/1000):.016;last=now;
+ if(!hover){let done=true;const k=1-Math.exp(-dt*9);for(const p of parts){p.x+=(p.hx-p.x)*k;p.y+=(p.hy-p.y)*k;p.a+=Math.atan2(Math.sin(-p.a),Math.cos(-p.a))*k;p.vx=p.vy=p.w=0;if(Math.hypot(p.x-p.hx,p.y-p.hy)>.05||Math.abs(Math.sin(p.a/2))>.001)done=false;}if(done){home();returning=false;}draw();if(!done)raf=requestAnimationFrame(tick);return;}
+ const pong=menu.value==='pong',n=Math.max(1,Math.ceil(dt*240)),step=dt/n;
+ for(let i=0;i<n;i++){
+ for(const p of parts){if(p===drag?.p){const tx=drag.target.x-drag.dx,ty=drag.target.y-drag.dy;p.vx=clamp((tx-p.x)*22,-600,600);p.vy=clamp((ty-p.y)*22,-600,600);p.x+=p.vx*step;p.y+=p.vy*step;}
+ else if(pong&&p.id!=='O'){const targetX=p.id==='V'?-Math.max(28,cx/S-34):Math.max(28,(W-cx)/S-34);const targetY=p.id==='V'?(mouse?.y||0):parts[1].y*.7;p.vx=clamp((targetX-p.x)*9,-230,230);p.vy=clamp((targetY-p.y)*9,-230,230);p.x+=p.vx*step;p.y+=p.vy*step;}
+ else{p.x+=p.vx*step;p.y+=p.vy*step;if(!pong){const d=Math.exp(-step*.65);p.vx*=d;p.vy*=d;p.w*=d;p.a+=p.w*step;}}wall(p);}
+ for(let k=0;k<6;k++)for(let a=0;a<3;a++)for(let b=a+1;b<3;b++)collide(parts[a],parts[b]);
+ for(const p of parts)wall(p);
+ if(pong){const o=parts[1],v=Math.hypot(o.vx,o.vy);if(v<55){o.vx=v>1?o.vx*80/v:80;o.vy=v>1?o.vy*80/v:45;}else if(v>230){o.vx*=230/v;o.vy*=230/v;}}
+ }
+ draw();raf=requestAnimationFrame(tick);
+ }
+ canvas.addEventListener('pointerenter',e=>{mouse=point(e);start();});
+ canvas.addEventListener('pointermove',e=>{mouse=point(e);if(!hover)start();if(drag)drag.target=mouse;});
+ canvas.addEventListener('pointerdown',e=>{if(menu.value!=='play')return;const q=point(e);const p=[...parts].reverse().find(p=>{if(p.r)return Math.hypot(q.x-p.x,q.y-p.y)<=p.r;const v=verts(p);return v.every((a,i)=>{const b=v[(i+1)%v.length];return (b[0]-a[0])*(q.y-a[1])-(b[1]-a[1])*(q.x-a[0])>=0;})||v.every((a,i)=>{const b=v[(i+1)%v.length];return (b[0]-a[0])*(q.y-a[1])-(b[1]-a[1])*(q.x-a[0])<=0;});});if(p){drag={p,dx:q.x-p.x,dy:q.y-p.y,target:q};canvas.setPointerCapture(e.pointerId);start();}});
+ canvas.addEventListener('pointerup',e=>{if(drag){drag=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}const r=canvas.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)stop();});
+ canvas.addEventListener('pointercancel',stop);canvas.addEventListener('pointerleave',()=>{if(!drag)stop();});window.addEventListener('blur',stop);
+ function mode(){cancelAnimationFrame(raf);raf=0;hover=false;drag=null;mouse=null;home();panel.classList.toggle('game-mode',enabled());if(enabled())resize();}
+ menu.addEventListener('change',mode);new ResizeObserver(resize).observe(canvas);mode();
+})();
+</script></body></html>
